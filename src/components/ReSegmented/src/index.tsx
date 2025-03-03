@@ -1,7 +1,12 @@
 import "./index.css";
 import type { OptionsType } from "./type";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
-import { useDark, isFunction, useResizeObserver } from "@pureadmin/utils";
+import {
+  useDark,
+  isNumber,
+  isFunction,
+  useResizeObserver
+} from "@pureadmin/utils";
 import {
   type PropType,
   h,
@@ -57,23 +62,18 @@ export default defineComponent({
     const curMouseActive = ref(-1);
     const segmentedItembg = ref("");
     const instance = getCurrentInstance()!;
-    const curIndex = ref(0);
-    const modelValue = toRef(props, "modelValue");
-    if (modelValue.value !== undefined || modelValue.value !== null) {
-      props.options.forEach((e, index) => {
-        if (e.value === modelValue.value) {
-          curIndex.value = index;
-        }
-      });
-    }
+    const curIndex = isNumber(props.modelValue)
+      ? toRef(props, "modelValue")
+      : ref(0);
 
     function handleChange({ option, index }, event: Event) {
       if (props.disabled || option.disabled) return;
       event.preventDefault();
+      isNumber(props.modelValue)
+        ? emit("update:modelValue", index)
+        : (curIndex.value = index);
       segmentedItembg.value = "";
-      curIndex.value = index;
       emit("change", { index, option });
-      emit("update:modelValue", option.value);
     }
 
     function handleMouseenter({ option, index }, event: Event) {
@@ -129,16 +129,6 @@ export default defineComponent({
 
     watch(() => props.size, handleResizeInit, {
       immediate: true
-    });
-
-    watch(modelValue, () => {
-      if (modelValue.value !== undefined || modelValue.value !== null) {
-        props.options.forEach((e, index) => {
-          if (e.value === modelValue.value) {
-            curIndex.value = index;
-          }
-        });
-      }
     });
 
     const rendLabel = () => {

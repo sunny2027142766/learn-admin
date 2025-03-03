@@ -9,12 +9,11 @@ import { useRouter, useRoute } from "vue-router";
 import { router, remainingPaths } from "@/router";
 import { computed, type CSSProperties } from "vue";
 import { useAppStoreHook } from "@/store/modules/app";
+import { useUserStoreHook } from "@/store/modules/user";
+import { useGlobal, isAllEmpty } from "@pureadmin/utils";
 import { usePermissionStoreHook } from "@/store/modules/permission";
-import { useAuthStoreHook } from "@/store/modules/auth";
 import ExitFullscreen from "@iconify-icons/ri/fullscreen-exit-fill";
 import Fullscreen from "@iconify-icons/ri/fullscreen-fill";
-import { isAllEmpty, useGlobal } from "@pureadmin/utils";
-import { useMultiTagsStore } from "@/store/modules/multiTags";
 
 const errorInfo =
   "The current routing configuration is incorrect, please check the configuration";
@@ -25,8 +24,6 @@ export function useNav() {
   const routers = useRouter().options.routes;
   const { isFullscreen, toggle } = useFullscreen();
   const { wholeMenus } = storeToRefs(usePermissionStoreHook());
-  const { handleTags } = useMultiTagsStore();
-
   /** 平台`layout`中所有`el-tooltip`的`effect`配置，默认`light` */
   const tooltipEffect = getConfig()?.TooltipEffect ?? "light";
 
@@ -42,14 +39,16 @@ export function useNav() {
 
   /** 头像（如果头像为空则使用 src/assets/user.jpg ） */
   const userAvatar = computed(() => {
-    return isAllEmpty(useAuthStoreHook().getUserInfo?.avatar)
+    return isAllEmpty(useUserStoreHook()?.avatar)
       ? Avatar
-      : useAuthStoreHook().getUserInfo?.avatar;
+      : useUserStoreHook()?.avatar;
   });
 
   /** 昵称（如果昵称为空则显示用户名） */
   const username = computed(() => {
-    return useAuthStoreHook().getUserInfo?.username;
+    return isAllEmpty(useUserStoreHook()?.nickname)
+      ? useUserStoreHook()?.username
+      : useUserStoreHook()?.nickname;
   });
 
   const avatarsStyle = computed(() => {
@@ -70,31 +69,19 @@ export function useNav() {
   });
 
   const title = computed(() => {
-    // return $config.Title;
-    return useAuthStoreHook().getTenantInfo?.name ?? $config.Title;
+    return $config.Title;
   });
 
   /** 动态title */
   function changeTitle(meta: routeMetaType) {
-    // const Title = title
-    if (title) document.title = `${meta.title} | ${title}`;
+    const Title = getConfig().Title;
+    if (Title) document.title = `${meta.title} | ${Title}`;
     else document.title = meta.title;
   }
 
-  /** */
-  function openUserProfilePanel() {
-    handleTags("push", {
-      path: "/user/profile/settings",
-      name: "UserProfileSettings",
-      meta: {
-        title: "个人中心"
-      }
-    });
-    router.push({ name: "UserProfileSettings" });
-  }
   /** 退出登录 */
   function logout() {
-    useAuthStoreHook().logout();
+    useUserStoreHook().logOut();
   }
 
   function backTopMenu() {
@@ -136,9 +123,6 @@ export function useNav() {
 
   /** 获取`logo` */
   function getLogo() {
-    // return new URL("/logo.svg", import.meta.url).href;
-    const { logo } = useAuthStoreHook().getTenantInfo;
-    if (logo) return logo;
     return new URL("/logo.svg", import.meta.url).href;
   }
 
@@ -147,7 +131,6 @@ export function useNav() {
     title,
     device,
     layout,
-    openUserProfilePanel,
     logout,
     routers,
     $storage,

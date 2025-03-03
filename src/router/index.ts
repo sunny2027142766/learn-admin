@@ -6,7 +6,7 @@ import { buildHierarchyTree } from "@/utils/tree";
 import remainingRouter from "./modules/remaining";
 import { useMultiTagsStoreHook } from "@/store/modules/multiTags";
 import { usePermissionStoreHook } from "@/store/modules/permission";
-import { isUrl, openLink, isAllEmpty } from "@pureadmin/utils";
+import { isUrl, openLink, storageLocal, isAllEmpty } from "@pureadmin/utils";
 import {
   ascending,
   getTopMenu,
@@ -24,8 +24,12 @@ import {
   type RouteRecordRaw,
   type RouteComponent
 } from "vue-router";
-import { clearAuth, multipleTabsKey } from "@/utils/auth";
-import { useAuthStoreHook } from "@/store/modules/auth";
+import {
+  type DataInfo,
+  userKey,
+  removeToken,
+  multipleTabsKey
+} from "@/utils/auth";
 
 /** 自动导入全部静态路由，无需再手动引入！匹配 src/router/modules 目录（任何嵌套级别）中具有 .ts 扩展名的所有文件，除了 remaining.ts 文件
  * 如何匹配所有文件请看：https://github.com/mrmlnc/fast-glob#basic-syntax
@@ -97,7 +101,7 @@ export function resetRouter() {
 }
 
 /** 路由白名单 */
-const whiteList = ["/login", "/admin"];
+const whiteList = ["/login"];
 
 const { VITE_HIDE_HOME } = import.meta.env;
 
@@ -109,14 +113,13 @@ router.beforeEach((to: ToRouteType, _from, next) => {
       handleAliveRoute(to);
     }
   }
-  const userInfo = useAuthStoreHook().getUserInfo;
-  const tenantInfo = useAuthStoreHook().getTenantInfo;
+  const userInfo = storageLocal().getItem<DataInfo<number>>(userKey);
   NProgress.start();
   const externalLink = isUrl(to?.name as string);
   if (!externalLink) {
     to.matched.some(item => {
       if (!item.meta.title) return "";
-      const Title = tenantInfo?.name ?? getConfig().Title;
+      const Title = getConfig().Title;
       if (Title) document.title = `${item.meta.title} | ${Title}`;
       else document.title = item.meta.title as string;
     });
@@ -187,7 +190,7 @@ router.beforeEach((to: ToRouteType, _from, next) => {
       if (whiteList.indexOf(to.path) !== -1) {
         next();
       } else {
-        clearAuth();
+        removeToken();
         next({ path: "/login" });
       }
     } else {

@@ -12,16 +12,6 @@ export default [
     }
   },
   {
-    path: "/admin",
-    name: "LoginAdmin",
-    component: () => import("@/views/login/admin.vue"),
-    meta: {
-      title: "管理员登录",
-      showLink: false,
-      rank: 101
-    }
-  },
-  {
     path: "/redirect",
     component: Layout,
     meta: {
@@ -34,29 +24,6 @@ export default [
         path: "/redirect/:path(.*)",
         name: "Redirect",
         component: () => import("@/layout/redirect.vue")
-      }
-    ]
-  },
-  {
-    path: "/user/profile",
-    component: Layout,
-    redirect: "/user/profile/settings",
-    meta: {
-      title: "个人中心",
-      icon: "ep:profile",
-      showLink: false,
-      rank: 103
-    },
-    children: [
-      {
-        path: "/user/profile/settings",
-        name: "UserProfileSettings",
-        component: () => import("@/views/user-profile/settings.vue"),
-        meta: {
-          title: "个人设置",
-          showLink: false,
-          showParent: false
-        }
       }
     ]
   }

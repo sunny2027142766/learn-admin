@@ -18,6 +18,7 @@ import {
 } from "@pureadmin/utils";
 import { getConfig } from "@/config";
 import { buildHierarchyTree } from "@/utils/tree";
+import { userKey, type DataInfo } from "@/utils/auth";
 import { type menuType, routerArrays } from "@/layout/types";
 import { useMultiTagsStoreHook } from "@/store/modules/multiTags";
 import { usePermissionStoreHook } from "@/store/modules/permission";
@@ -26,8 +27,7 @@ const IFrame = () => import("@/layout/frame.vue");
 const modulesRoutes = import.meta.glob("/src/views/**/*.{vue,tsx}");
 
 // 动态路由
-import { useAuthStoreHook } from "@/store/modules/auth";
-import { currentRoutes } from "@/api/auth";
+import { getAsyncRoutes } from "@/api/routes";
 
 function handRank(routeInfo: any) {
   const { name, path, parentId, meta } = routeInfo;
@@ -83,9 +83,8 @@ function isOneOfArray(a: Array<string>, b: Array<string>) {
 
 /** 从localStorage里取出当前登录用户的角色roles，过滤无权限的菜单 */
 function filterNoPermissionTree(data: RouteComponent[]) {
-  // const currentRoles =
-  //   storageLocal().getItem<DataInfo<number>>(userKey)?.roles ?? [];
-  const currentRoles = useAuthStoreHook().getRoles;
+  const currentRoles =
+    storageLocal().getItem<DataInfo<number>>(userKey)?.roles ?? [];
   const newTree = cloneDeep(data).filter((v: any) =>
     isOneOfArray(v.meta?.roles, currentRoles)
   );
@@ -203,27 +202,19 @@ function initRouter() {
       });
     } else {
       return new Promise(resolve => {
-        useAuthStoreHook()
-          .refreshUserInfo()
-          .then(() => {
-            currentRoutes().then(res => {
-              handleAsyncRoutes(cloneDeep(res.data) || []);
-              storageLocal().setItem(key, res.data || []);
-              resolve(router);
-            });
-          });
+        getAsyncRoutes().then(({ data }) => {
+          handleAsyncRoutes(cloneDeep(data));
+          storageLocal().setItem(key, data);
+          resolve(router);
+        });
       });
     }
   } else {
     return new Promise(resolve => {
-      useAuthStoreHook()
-        .refreshUserInfo()
-        .then(() => {
-          currentRoutes().then(res => {
-            handleAsyncRoutes(cloneDeep(res.data) || []);
-            resolve(router);
-          });
-        });
+      getAsyncRoutes().then(({ data }) => {
+        handleAsyncRoutes(cloneDeep(data));
+        resolve(router);
+      });
     });
   }
 }
@@ -364,18 +355,11 @@ function getAuths(): Array<string> {
   return router.currentRoute.value.meta.auths as Array<string>;
 }
 
-/** 是否有按钮级别的权限 */
+/** 是否有按钮级别的权限（根据路由`meta`中的`auths`字段进行判断）*/
 function hasAuth(value: string | Array<string>): boolean {
   if (!value) return false;
   /** 从当前路由的`meta`字段里获取按钮级别的所有自定义`code`值 */
-  let metaAuths = getAuths();
-  // 认证用户的权限
-  const authPermission = useAuthStoreHook().getPermissions;
-  if (!metaAuths) {
-    metaAuths = authPermission;
-  } else {
-    metaAuths = [...metaAuths, ...authPermission];
-  }
+  const metaAuths = getAuths();
   if (!metaAuths) return false;
   const isAuths = isString(value)
     ? metaAuths.includes(value)
