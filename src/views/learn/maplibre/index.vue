@@ -16,8 +16,10 @@ const addHenanProvince = (map: maplibregl.Map) => {
   // 生成全球遮罩（河南省作为孔洞）
   const worldBounds = turf.bboxPolygon([-180, -90, 180, 90]); // 全球矩形
   const henanGeometry = HENAN.features[0].geometry;
-  // 计算全球区域 - 河南省（让河南省变成"孔洞"）
-  const mask = turf.difference(worldBounds, henanGeometry as any);
+  // 将 henanGeometry 转换为 Feature
+  const henanFeature = turf.feature(henanGeometry as any);
+  // 使用 mask 函数替代 difference
+  const mask = turf.mask(henanFeature);
 
   map.addSource("world-mask", {
     type: "geojson",

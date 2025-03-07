@@ -23,6 +23,25 @@ declare global {
   };
 
   /**
+   * maplibre的全局配置
+   */
+  interface MaplibreConfig {
+    center: [number, number];
+    zoom: number;
+    bearing: number;
+    pitch: number;
+  }
+
+  interface GlobalConfig {
+    maplibreConfig: MaplibreConfig;
+  }
+
+  /**
+   * maplibre的全局配置
+   */
+  const GLOBLALCONFIG: GlobalConfig;
+
+  /**
    * Window 的类型提示
    */
   interface Window {
