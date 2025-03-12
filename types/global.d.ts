@@ -57,6 +57,7 @@ declare global {
     msRequestAnimationFrame: (callback: FrameRequestCallback) => number;
     GLOBLALCONFIG: any;
     maplibre: any;
+    tb: any;
   }
 
   /**

@@ -4,6 +4,8 @@ import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { HENAN } from "./data";
 import { onMounted } from "vue";
+import { addSatellite } from "./utils/addSatellite";
+import { Threebox } from "threebox-plugin";
 
 const emits = defineEmits(["complete"]);
 
@@ -81,7 +83,7 @@ function initMap() {
         //   tileSize: 256
         // },
         satellite: {
-          url: "https://api.maptiler.com/tiles/satellite-v2/tiles.json?key=get_your_own_OpIi9ZULNHzrESv6T2vL",
+          url: "https://api.maptiler.com/tiles/satellite-v2/tiles.json?key=WhCbQAvBcCVMAiyUARIu",
           type: "raster"
         }
       },
@@ -106,10 +108,9 @@ function initMap() {
           1,
           5,
           1,
-          8,
-          0
+          7,
+          1
         ]
-        // 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 1, 7, 1],
       },
       light: {
         anchor: "map",
@@ -123,17 +124,53 @@ function initMap() {
     console.log("map loaded");
     window.maplibre = map;
     setTimeout(() => {
-      map.flyTo({
-        center,
-        zoom,
-        pitch,
-        bearing,
-        duration: 5000,
-        essential: true
-      });
+      // map.flyTo({
+      //   center,
+      //   zoom,
+      //   pitch,
+      //   bearing,
+      //   duration: 5000,
+      //   essential: true
+      // });
       addHenanProvince(map);
+      // addSatellite(map);
       emits("complete", map);
     }, 200);
+  });
+
+  map.on("style.load", function () {
+    console.log("style.load");
+
+    map.addLayer({
+      id: "custom_layer",
+      type: "custom",
+      renderingMode: "3d",
+      onAdd: function (map, mbxContext) {
+        console.log("threebox bafore add");
+        console.log(Threebox);
+
+        window.tb = new Threebox(map, mbxContext, { defaultLights: true });
+        console.log("threebox added", window.tb);
+
+        var options = {
+          obj: "models/satellite.glb",
+          type: "gltf",
+          scale: 1,
+          units: "meters",
+          rotation: { x: 90, y: 0, z: 0 } //default rotation
+        };
+
+        window.tb.loadObj(options, function (model) {
+          const soldier = model.setCoords(origin);
+          window.tb.add(soldier);
+        });
+      },
+      render: function (gl, matrix) {
+        // console.log("render", window.tb);
+
+        window.tb && window.tb.update();
+      }
+    });
   });
 }
 
