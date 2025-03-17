@@ -23,6 +23,14 @@ export default {
       meta: {
         title: "maplibre学习"
       }
+    },
+    {
+      path: "/learn/three",
+      name: "LearnThree",
+      component: () => import("@/views/learn/three/index.vue"),
+      meta: {
+        title: "three.js学习"
+      }
     }
   ]
 } satisfies RouteConfigsTable;
