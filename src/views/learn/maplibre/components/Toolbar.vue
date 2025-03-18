@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, defineProps, toRaw } from "vue";
+import { ref, toRaw } from "vue";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
 import { IWidget } from "../data/widgets";
 import { addDialog } from "@/components/ReDialog";
@@ -14,17 +14,21 @@ const activeTool = ref<string | null>(null);
 const selectTool = (tool: any, title: string) => {
   activeTool.value = title;
   emit("selectTool", tool);
-  addDialog({
-    title: title,
-    draggable: true,
-    modal: false,
-    width: 300,
-    contentRenderer: () => tool,
-    hideFooter: true,
-    closeCallBack: () => {
-      activeTool.value = null;
-    }
-  });
+  // addDialog({
+  //   title: title,
+  //   draggable: true,
+  //   modal: false,
+  //   width: 300,
+  //   alignCenter: true,
+  //   closeOnClickModal: false,
+  //   lockScroll: false,
+  //   appendToBody: false,
+  //   contentRenderer: () => tool,
+  //   hideFooter: true,
+  //   closeCallBack: () => {
+  //     activeTool.value = null;
+  //   }
+  // });
 };
 </script>
 

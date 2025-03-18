@@ -25,12 +25,10 @@ const addTerrain = () => {
 </script>
 
 <template>
-  <div>
-    <el-button
-      class="absolute top-3 left-3 bg-blue-500 text-white px-4 py-2 rounded shadow-md hover:bg-blue-600 transition"
-      @click="addTerrain"
-    >
-      添加 Terrain
-    </el-button>
-  </div>
+  <el-button
+    class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition"
+    @click="addTerrain"
+  >
+    添加 Terrain
+  </el-button>
 </template>

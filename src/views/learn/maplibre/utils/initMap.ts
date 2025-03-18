@@ -3,7 +3,7 @@ import * as turf from "@turf/turf";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { HENAN } from "../data";
 
-const addHenanProvince = (map: maplibregl.Map) => {
+const _addHenanProvince = (map: maplibregl.Map) => {
   map.addSource("henan-boundary", {
     type: "geojson",
     data: HENAN as any
@@ -86,9 +86,9 @@ export default function initMap() {
   window.maplibre = map;
   map.on("load", () => {
     console.log("map loaded");
-    setTimeout(() => {
-      addHenanProvince(map);
-    }, 200);
+    // setTimeout(() => {
+    //   addHenanProvince(map);
+    // }, 200);
   });
 
   map.on("style.load", function () {

@@ -56,7 +56,7 @@ declare global {
     oRequestAnimationFrame: (callback: FrameRequestCallback) => number;
     msRequestAnimationFrame: (callback: FrameRequestCallback) => number;
     GLOBLALCONFIG: any;
-    maplibre: any;
+    maplibre: maplibregl.Map;
     tb: any;
   }
 

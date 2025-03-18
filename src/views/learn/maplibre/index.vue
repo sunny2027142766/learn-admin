@@ -22,12 +22,12 @@ const selectTool = (tool: any) => {
 
 <template>
   <div id="map" class="w-full h-full" />
-  <Toolbar :tools="WIDGETS" />
   <Toolbar :tools="WIDGETS" @selectTool="selectTool" />
-  <!-- <div
-    class="tool-container absolute top-14 left-10 bg-white p-3 rounded shadow"
+  <div
+    v-if="activeTool"
+    class="absolute top-20 left-3 bg-white p-3 rounded shadow"
   >
-    <component :is="activeTool" v-if="activeTool" />
-  </div> -->
+    <component :is="activeTool" />
+  </div>
   <!-- <ReDialog /> -->
 </template>
