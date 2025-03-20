@@ -256,6 +256,74 @@ const clearMovedPoint = () => {
   map.removeLayer("point");
   map.removeSource("point");
 };
+const hoverEffect = () => {
+  const map = window.maplibre;
+  let hoverdProvince = null;
+  map.addSource("china", {
+    type: "geojson",
+    data: "http://localhost:10092/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD.json"
+  });
+  map.addLayer({
+    id: "china-fills",
+    type: "fill",
+    source: "china",
+    layout: {},
+    paint: {
+      "fill-color": "#627BC1",
+      "fill-opacity": [
+        "case",
+        ["boolean", ["feature-state", "hover"], false],
+        1,
+        0.5
+      ]
+    }
+  });
+  map.addLayer({
+    id: "china-borders",
+    type: "line",
+    source: "china",
+    layout: {},
+    paint: {
+      "line-color": "#627BC1",
+      "line-width": 2
+    }
+  });
+  map.on("mouseenter", "china-fills", e => {
+    console.log("mouseenter", e);
+
+    if (e.features.length > 0) {
+      if (hoverdProvince) {
+        map.setFeatureState(
+          { source: "china", id: hoverdProvince },
+          { hover: false }
+        );
+      }
+      hoverdProvince = e.features[0].properties.name;
+      console.log("hoverdProvince", hoverdProvince);
+      map.setFeatureState(
+        { source: "china", id: hoverdProvince },
+        { hover: true }
+      );
+    }
+  });
+  map.on("mouseleave", "china-fills", () => {
+    console.log("mouseleave");
+    if (hoverdProvince) {
+      map.setFeatureState(
+        { source: "china", id: hoverdProvince },
+        { hover: false }
+      );
+      hoverdProvince = null;
+    }
+  });
+};
+
+const addPopup = () => {
+  new maplibregl.Popup()
+    .setLngLat([113.80779068772745, 34.08694333346739])
+    .setHTML("<div>Hello World</div>")
+    .addTo(window.maplibre);
+};
 </script>
 
 <template>
@@ -272,6 +340,8 @@ const clearMovedPoint = () => {
     <el-button type="danger" @click="clearMovedPoint"
       >删除可移动Point</el-button
     >
+    <el-button @click="hoverEffect">添加hover效果</el-button>
+    <el-button @click="addPopup">添加popup</el-button>
   </div>
   <div v-if="markerLngLat" class="mt-2 text-sm text-gray-500">
     <br />
