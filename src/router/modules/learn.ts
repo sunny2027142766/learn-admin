@@ -31,6 +31,14 @@ export default {
       meta: {
         title: "three.js学习"
       }
+    },
+    {
+      path: "/learn/menu",
+      name: "LearnMenu",
+      component: () => import("@/views/learn/menu/index.vue"),
+      meta: {
+        title: "菜单学习"
+      }
     }
   ]
 } satisfies RouteConfigsTable;
