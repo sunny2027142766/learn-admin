@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@jindin/mapbox-gl-wind-layer':
+        specifier: ^0.0.2
+        version: 0.0.2
       '@pureadmin/descriptions':
         specifier: ^1.2.1
         version: 1.2.1(echarts@5.5.1)(element-plus@2.9.0(vue@3.5.13(typescript@5.6.3)))(typescript@5.6.3)
@@ -727,6 +730,9 @@ packages:
   '@isaacs/cliui@8.0.2':
     resolution: {integrity: sha512-O8jcjabXaleOG9DQ0+ARXWZBTfnP4WNAqzuiJK7ll44AmxGKv/J2M4TPjxjY3znBCfvBXFzucm1twdyFybFqEA==}
     engines: {node: '>=12'}
+
+  '@jindin/mapbox-gl-wind-layer@0.0.2':
+    resolution: {integrity: sha512-RiQk+k/t/q4cyUPgwCxZ1HfqNOdyLO00teq2/GPMPSleUl7d8KqX8/uM9IhEr9B6icju5M+F7CEd7y7vJ5PT9A==}
 
   '@jridgewell/gen-mapping@0.3.7':
     resolution: {integrity: sha512-rNoqXKSm/P1EJw/lrzyaQepC6KfryLFSShA+jl1mbPYqutXlvZWwm0x03W6jMHaYJqIOmc7QarD+GVfG9hO7XQ==}
@@ -4626,6 +4632,8 @@ snapshots:
       strip-ansi-cjs: strip-ansi@6.0.1
       wrap-ansi: 8.1.0
       wrap-ansi-cjs: wrap-ansi@7.0.0
+
+  '@jindin/mapbox-gl-wind-layer@0.0.2': {}
 
   '@jridgewell/gen-mapping@0.3.7':
     dependencies:
