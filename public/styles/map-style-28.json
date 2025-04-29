@@ -1,0 +1,106 @@
+{
+  "version": 8,
+  "projection": {
+    "type": "globe"
+  },
+  "sources": {
+    "tdt_satellite": {
+      "type": "raster",
+      "tiles": [
+        "http://192.168.13.28:3990/map/tianditu_img_w/{z}/{x}/{y}.png",
+        "http://192.168.13.28:3991/map/tianditu_img_w/{z}/{x}/{y}.png",
+        "http://192.168.13.28:3992/map/tianditu_img_w/{z}/{x}/{y}.png",
+        "http://192.168.13.28:3993/map/tianditu_img_w/{z}/{x}/{y}.png",
+        "http://192.168.13.28:3994/map/tianditu_img_w/{z}/{x}/{y}.png",
+        "http://192.168.13.28:3995/map/tianditu_img_w/{z}/{x}/{y}.png",
+        "http://192.168.13.28:3996/map/tianditu_img_w/{z}/{x}/{y}.png",
+        "http://192.168.13.28:3997/map/tianditu_img_w/{z}/{x}/{y}.png",
+        "http://192.168.13.28:3998/map/tianditu_img_w/{z}/{x}/{y}.png",
+        "http://192.168.13.28:3999/map/tianditu_img_w/{z}/{x}/{y}.png",
+        "http://192.168.13.28:4000/map/tianditu_img_w/{z}/{x}/{y}.png"
+      ],
+      "tileSize": 256,
+      "minzoom": 1
+    },
+    "tdt_satellite_annotation": {
+      "type": "raster",
+      "tiles": [
+        "http://192.168.13.28:3990/map/tianditu_cia_w/{z}/{x}/{y}.png",
+        "http://192.168.13.28:3991/map/tianditu_cia_w/{z}/{x}/{y}.png",
+        "http://192.168.13.28:3992/map/tianditu_cia_w/{z}/{x}/{y}.png",
+        "http://192.168.13.28:3993/map/tianditu_cia_w/{z}/{x}/{y}.png",
+        "http://192.168.13.28:3994/map/tianditu_cia_w/{z}/{x}/{y}.png",
+        "http://192.168.13.28:3995/map/tianditu_cia_w/{z}/{x}/{y}.png",
+        "http://192.168.13.28:3996/map/tianditu_cia_w/{z}/{x}/{y}.png",
+        "http://192.168.13.28:3997/map/tianditu_cia_w/{z}/{x}/{y}.png",
+        "http://192.168.13.28:3998/map/tianditu_cia_w/{z}/{x}/{y}.png",
+        "http://192.168.13.28:3999/map/tianditu_cia_w/{z}/{x}/{y}.png",
+        "http://192.168.13.28:4000/map/tianditu_cia_w/{z}/{x}/{y}.png"
+      ],
+      "tileSize": 256
+    },
+    "terrainSource": {
+      "type": "raster-dem",
+      "tiles": [
+        "http://192.168.13.28:3990/map/mapbox-dem-v4/{z}/{x}/{y}.png",
+        "http://192.168.13.28:3991/map/mapbox-dem-v4/{z}/{x}/{y}.png",
+        "http://192.168.13.28:3992/map/mapbox-dem-v4/{z}/{x}/{y}.png",
+        "http://192.168.13.28:3993/map/mapbox-dem-v4/{z}/{x}/{y}.png",
+        "http://192.168.13.28:3994/map/mapbox-dem-v4/{z}/{x}/{y}.png",
+        "http://192.168.13.28:3995/map/mapbox-dem-v4/{z}/{x}/{y}.png",
+        "http://192.168.13.28:3996/map/mapbox-dem-v4/{z}/{x}/{y}.png",
+        "http://192.168.13.28:3997/map/mapbox-dem-v4/{z}/{x}/{y}.png",
+        "http://192.168.13.28:3998/map/mapbox-dem-v4/{z}/{x}/{y}.png",
+        "http://192.168.13.28:3999/map/mapbox-dem-v4/{z}/{x}/{y}.png",
+        "http://192.168.13.28:4000/map/mapbox-dem-v4/{z}/{x}/{y}.png"
+      ]
+    },
+    "hillshadeSource": {
+      "type": "raster-dem",
+      "tiles": [
+        "http://192.168.13.28:3990/map/mapbox-dem-v4/{z}/{x}/{y}.png",
+        "http://192.168.13.28:3991/map/mapbox-dem-v4/{z}/{x}/{y}.png",
+        "http://192.168.13.28:3992/map/mapbox-dem-v4/{z}/{x}/{y}.png",
+        "http://192.168.13.28:3993/map/mapbox-dem-v4/{z}/{x}/{y}.png",
+        "http://192.168.13.28:3994/map/mapbox-dem-v4/{z}/{x}/{y}.png",
+        "http://192.168.13.28:3995/map/mapbox-dem-v4/{z}/{x}/{y}.png",
+        "http://192.168.13.28:3996/map/mapbox-dem-v4/{z}/{x}/{y}.png",
+        "http://192.168.13.28:3997/map/mapbox-dem-v4/{z}/{x}/{y}.png",
+        "http://192.168.13.28:3998/map/mapbox-dem-v4/{z}/{x}/{y}.png",
+        "http://192.168.13.28:3999/map/mapbox-dem-v4/{z}/{x}/{y}.png",
+        "http://192.168.13.28:4000/map/mapbox-dem-v4/{z}/{x}/{y}.png"
+      ],
+      "tileSize": 256
+    }
+  },
+  "layers": [
+    {
+      "id": "tdt_satellite",
+      "type": "raster",
+      "source": "tdt_satellite"
+    },
+    {
+      "id": "hills",
+      "type": "hillshade",
+      "source": "hillshadeSource",
+      "layout": {
+        "visibility": "visible"
+      },
+      "paint": {
+        "hillshade-shadow-color": "#473B24",
+        "hillshade-exaggeration": 1.0
+      }
+    },
+    {
+      "id": "tdt_satellite_annotation",
+      "type": "raster",
+      "source": "tdt_satellite_annotation",
+      "minzoom": 1
+    }
+  ],
+  "terrain": {
+    "source": "terrainSource",
+    "exaggeration": 3
+  },
+  "glyphs": "http://192.168.13.28:4000/map/font/{fontstack}/{range}.pbf"
+}

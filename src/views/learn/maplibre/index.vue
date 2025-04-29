@@ -21,6 +21,7 @@ const selectTool = (tool: any) => {
 </script>
 
 <template>
+  <!--  <div id="map" class="w-[7680px] h-[1080px]" />-->
   <div id="map" class="w-full h-full" />
   <Toolbar :tools="WIDGETS" @selectTool="selectTool" />
   <div

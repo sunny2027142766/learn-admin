@@ -35,3 +35,27 @@
 .html-weakness {
   filter: invert(80%);
 }
+
+.custom-marker {
+  position: relative;
+  width: 137px;
+  height: 34px;
+  pointer-events: auto;
+}
+
+.custom-marker svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 137px;
+  height: 34px;
+}
+
+.custom-marker .marker-text {
+  position: absolute;
+  top: 8px;
+  left: 12px;
+  font-size: 14px;
+  color: white;
+  pointer-events: none;
+}
