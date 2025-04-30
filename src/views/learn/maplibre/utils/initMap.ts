@@ -97,6 +97,7 @@ export default function initMap() {
     scrollZoom: true,
     // 禁止拖拽
     dragPan: true,
+    antialias: true, // 启用抗锯齿，让线条更平滑
     dragRotate: true,
     attributionControl: false,
     canvasContextAttributes: { antialias: true }

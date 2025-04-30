@@ -22,6 +22,13 @@ export const WIDGETS: IWidget[] = [
     icon: "cil:terrain"
   },
   {
+    title: "3D模型",
+    component: defineAsyncComponent(
+      () => import("../widgets/3d-model/index.vue")
+    ),
+    icon: "carbon:model-alt"
+  },
+  {
     title: "动画图标",
     component: defineAsyncComponent(
       () => import("../widgets/animated-icon/index.vue")
