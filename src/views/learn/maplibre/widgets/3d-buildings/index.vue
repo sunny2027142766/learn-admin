@@ -138,11 +138,9 @@ const addFlowingArcEffect = () => {
 
   // 定义目标点
   const targetPoints = [
-    { id: "point1", lon: 116.5, lat: 40.0 },
-    { id: "point2", lon: 116.2, lat: 39.8 },
-    { id: "point3", lon: 116.0, lat: 39.95 },
-    { id: "point4", lon: 116.4, lat: 39.75 },
-    { id: "point5", lon: 116.6, lat: 39.85 }
+    { id: "point2", lon: 120.1551, lat: 30.2741 },
+    { id: "point3", lon: 113.2644, lat: 23.1291 },
+    { id: "point4", lon: 121.4737, lat: 31.2304 }
   ];
 
   // 添加流动弧线

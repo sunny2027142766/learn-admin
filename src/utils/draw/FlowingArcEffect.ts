@@ -329,7 +329,7 @@ export class FlowingArcEffect {
         const uOpacity = gl.getUniformLocation(this.program, "u_opacity");
 
         // 设置矩阵
-        gl.uniformMatrix4fv(uMatrix, false, matrix);
+        gl.uniformMatrix4fv(uMatrix, false, matrix.projectionMatrix);
 
         // 计算动画时间
         const elapsedSeconds = (performance.now() - this.startTime) / 1000.0;
