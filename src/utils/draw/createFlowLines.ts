@@ -18,11 +18,6 @@ export function createFlowLines(
   const group = new THREE.Group();
   const animateLines: THREE.Mesh[] = [];
 
-  const centerCoord = MercatorCoordinate.fromLngLat(
-    { lng: center[0], lat: center[1] },
-    0
-  );
-
   targets.forEach(lnglat => {
     const from = MercatorCoordinate.fromLngLat(
       { lng: center[0], lat: center[1] },

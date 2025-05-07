@@ -27,9 +27,9 @@ export interface WindData {
 }
 
 export class WindLayerGL implements CustomLayerInterface {
-  id = "wind-layer";
-  type: "custom" = "custom";
-  renderingMode: "2d" = "2d";
+  private id = "wind-layer";
+  private type: "custom" = "custom";
+  private renderingMode: "2d" = "2d";
 
   private map!: Map;
   private gl!: WebGLRenderingContext;

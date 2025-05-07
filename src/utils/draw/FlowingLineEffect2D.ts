@@ -164,7 +164,7 @@ export class FlowingLineEffect {
    * 获取位置的地面高度
    * @private
    */
-  _getElevation(position) {
+  _getElevation(_position) {
     // 如果地图有地形数据，可以根据实际情况获取高度
     // 这里简化处理，返回0
     return 0;
@@ -174,7 +174,7 @@ export class FlowingLineEffect {
    * 启动流动动画
    * @private
    */
-  _startAnimation(id, sourceId, path, duration) {
+  _startAnimation(id, sourceId, path, _duration) {
     const trailLength = 10; // 流动效果的长度(点的数量)
     let progress = 0;
 

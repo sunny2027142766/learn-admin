@@ -14,6 +14,12 @@ import { FlowingLineEffect3D } from "@/utils/draw/FlowingLineEffect";
 import { FlowingLineEffect } from "@/utils/draw/FlowingLineEffect2D";
 import { FlowingArcEffect } from "@/utils/draw/FlowingArcEffect";
 import { createFlowLines } from "@/utils/draw/createFlowLines";
+import { ThreeArcLayer } from "@/utils/draw/arcLayer";
+import { RedPoint3DLayer } from "@/utils/draw/RedPoint3DLayer";
+import {
+  addFlowLine,
+  FlowData
+} from "@/views/learn/maplibre/widgets/3d-buildings/flowUtils";
 
 defineOptions({
   name: "3DBuildings"
@@ -170,6 +176,36 @@ const addFlowLines = () => {
     }
   );
 };
+
+const addThreeArcLayer = () => {
+  const arcs = [
+    { source: [116.397128, 39.916527], target: [121.473701, 31.230416] },
+    { source: [116.397128, 39.916527], target: [114.057868, 22.543099] }
+  ];
+  new ThreeArcLayer(window.maplibre, arcs);
+};
+
+const add3DPoint = () => {
+  window.maplibre.addLayer(new RedPoint3DLayer(window.maplibre));
+};
+
+const handleAddFlowLines = () => {
+  // 流线数据
+  const flowData: FlowData[] = [
+    {
+      source: [-74.006, 40.7128],
+      target: [-118.2437, 34.0522],
+      intensity: 0.5
+    },
+    {
+      source: [-73.935242, 40.73061],
+      target: [-122.4194, 37.7749],
+      intensity: 0.8
+    }
+    // 可以添加更多流线数据
+  ];
+  addFlowLine(window.maplibre, flowData);
+};
 </script>
 
 <template>
@@ -182,4 +218,6 @@ const addFlowLines = () => {
   <el-button @click="addFlowingArcEffect">addFlowingArcEffect</el-button>
   <el-button @click="addCustomLayer">添加自定义图层</el-button>
   <el-button @click="addFlowLines">添加流线</el-button>
+  <el-button @click="addThreeArcLayer">3D流线</el-button>
+  <el-button @click="handleAddFlowLines">3D点</el-button>
 </template>

@@ -39,6 +39,14 @@ export default {
       meta: {
         title: "菜单学习"
       }
+    },
+    {
+      path: "/learn/webGL",
+      name: "LearnWebGL",
+      component: () => import("@/views/learn/webGL/index.vue"),
+      meta: {
+        title: "webGL学习"
+      }
     }
   ]
 } satisfies RouteConfigsTable;

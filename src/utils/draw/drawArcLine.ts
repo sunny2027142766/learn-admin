@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import maplibregl, { MercatorCoordinate } from "maplibre-gl";
+import maplibregl from "maplibre-gl";
 
 const colorHigh = new THREE.Color("rgb(244, 67, 54)"); // line color high
 const colorNormal = new THREE.Color("rgb(255, 235, 59)"); // line color

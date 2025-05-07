@@ -59,9 +59,9 @@ declare global {
 }
 
 export default class MyWindLayer implements CustomLayerInterface {
-  id: string;
-  type: "custom" = "custom";
-  renderingMode: "2d" | "3d" = "2d";
+  private id: string;
+  private type: "custom" = "custom";
+  private renderingMode: "2d" | "3d" = "2d";
 
   private map: Map | undefined;
   private canvas: HTMLCanvasElement;
@@ -81,7 +81,7 @@ export default class MyWindLayer implements CustomLayerInterface {
     this.context = this.canvas.getContext("2d");
   }
 
-  onAdd(map: Map, gl: WebGLRenderingContext) {
+  onAdd(map: Map, _gl: WebGLRenderingContext) {
     this.map = map;
 
     this._createLayerContainer();

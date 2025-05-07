@@ -128,9 +128,22 @@ export class FlowingArcEffect {
     const start = [centerPoint.lon, centerPoint.lat];
     const end = [targetPoint.lon, targetPoint.lat];
 
+    const mercStart = maplibregl.MercatorCoordinate.fromLngLat({
+      lon: start[0],
+      lat: start[1]
+    });
+    const mercEnd = maplibregl.MercatorCoordinate.fromLngLat({
+      lon: end[0],
+      lat: end[1]
+    });
+
+    console.log(
+      `坐标参数: mercStart=${mercStart.x},${mercStart.y}, mercEnd=${mercEnd.x},${mercEnd.y}`
+    );
+
     // 计算弧线参数
     const distance = this._calculateDistance(start, end);
-    const arcHeight = settings.arcHeight * distance * 0.15; // 增加高度因子
+    const arcHeight = settings.arcHeight * distance * 1.0; // 增加高度因子
     const speedFactor = settings.flowSpeed * (0.8 + (index % 3) * 0.1);
 
     console.log(
@@ -149,89 +162,86 @@ export class FlowingArcEffect {
 
         // 创建着色器程序
         const vertexSource = `
-          // 顶点着色器 - 处理3D位置
-          attribute vec3 aPos;
-          attribute float aProgress; // 动画进度属性
+                  attribute vec3 aPos;
+                  attribute float aProgress;
+                  uniform mat4 u_matrix;
+                  uniform float u_time;
+                  uniform float u_height_factor;
+                  uniform float u_speed;
 
-          uniform mat4 u_matrix; // MapLibre提供的矩阵
-          uniform float u_time;  // 时间动画
-          uniform float u_height_factor; // 高度系数
-          uniform float u_speed; // 流动速度
+                  varying float v_progress;
+                  varying float v_animate;
 
-          varying float v_progress;
-          varying float v_animate;
+                  void main() {
+                    // 获取起点和终点的坐标（来自着色器代码常量）
+                    vec2 startPos = vec2(${mercStart.x}, ${mercStart.y});
+                    vec2 endPos = vec2(${mercEnd.x}, ${mercEnd.y});
 
-          void main() {
-            // 获取起点和终点
-            vec2 startPos = vec2(${start[0]}, ${start[1]});
-            vec2 endPos = vec2(${end[0]}, ${end[1]});
+                    // 线性插值获取当前点的位置
+                    float t = aPos.z;
+                    vec2 currentPos = mix(startPos, endPos, t);
 
-            // 线性插值获取当前点的经纬度位置
-            float t = aPos.z;
-            vec2 currentPos = mix(startPos, endPos, t);
+                    // 计算高度 - 使用正弦函数获得弧形
+                    float height = sin(3.14159 * t) * u_height_factor;
 
-            // 计算高度 - 使用正弦函数获得弧形
-            float height = sin(3.14159 * t) * u_height_factor;
+                    // 创建最终3D位置
+                    vec4 pos = vec4(currentPos.x, currentPos.y, height, 1.0);
 
-            // 创建最终3D位置
-            vec4 pos = vec4(currentPos.x, currentPos.y, height, 1.0);
+                    // 投影到屏幕
+                    gl_Position = u_matrix * pos;
 
-            // 投影到屏幕
-            gl_Position = u_matrix * pos;
+                    // 传递动画参数到片段着色器
+                    v_animate = fract(aProgress + u_time * u_speed);
+                    v_progress = aProgress;
 
-            // 传递动画参数到片段着色器
-            v_animate = fract(aProgress + u_time * u_speed);
-            v_progress = aProgress;
-
-            // 设置点大小
-            gl_PointSize = ${settings.lineWidth * 1.5};
-          }
-        `;
+                    // 设置点大小
+                    gl_PointSize = ${settings.lineWidth * 1.5};
+                  }
+                `;
 
         const fragmentSource = `
-          // 片段着色器 - 处理颜色
-          precision mediump float;
+                  precision mediump float;
 
-          varying float v_progress;
-          varying float v_animate;
+                  varying float v_progress;
+                  varying float v_animate;
 
-          uniform vec4 u_color;
-          uniform vec4 u_flow_color;
-          uniform float u_opacity;
+                  uniform vec4 u_color;
+                  uniform vec4 u_flow_color;
+                  uniform float u_opacity;
 
-          void main() {
-            // 基础线条颜色
-            vec4 color = u_color;
+                  void main() {
+                    // 基础线条颜色
+                    vec4 color = u_color;
 
-            // 流动效果宽度
-            float flowWidth = 0.15;
+                    // 流动效果宽度
+                    float flowWidth = 0.15;
 
-            // 计算当前点与流动效果的距离
-            float dist = min(
-              abs(v_progress - v_animate),
-              abs(v_progress - v_animate + 1.0)
-            );
+                    // 计算当前点与流动效果的距离
+                    float dist = min(
+                      abs(v_progress - v_animate),
+                      abs(v_progress - v_animate + 1.0)
+                    );
 
-            // 如果在流动效果范围内，使用流动颜色
-            if (dist < flowWidth) {
-              // 创建渐变效果
-              float gradientFactor = 1.0 - dist / flowWidth;
-              color = mix(u_color, u_flow_color, gradientFactor);
+                    // 如果在流动效果范围内，使用流动颜色
+                    if (dist < flowWidth) {
+                      // 创建渐变效果
+                      float gradientFactor = 1.0 - dist / flowWidth;
+                      color = mix(u_color, u_flow_color, gradientFactor);
 
-              // 增强亮度
-              color.rgb *= 1.5;
-            }
+                      // 增强亮度
+                      color.rgb *= 1.5;
+                    }
 
-            // 应用透明度
-            color.a *= u_opacity;
+                    // 应用透明度
+                    color.a *= u_opacity;
 
-            gl_FragColor = color;
-          }
-        `;
+                    // gl_FragColor = color;
+                    gl_FragColor = vec4(0.0, 1.0, 0.0, 1.0);
+                  }
+                `;
 
         // 创建着色器程序
         const program = gl.createProgram();
-        this.program = program;
 
         // 编译顶点着色器
         const vertexShader = gl.createShader(gl.VERTEX_SHADER);
@@ -276,27 +286,43 @@ export class FlowingArcEffect {
 
         console.log(`着色器程序创建成功 ${id}`);
 
+        const testPoints = new Float32Array([
+          0,
+          0,
+          0,
+          0 // 你地图中心附近的坐标投影结果
+        ]);
+
+        const buffer = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        gl.bufferData(gl.ARRAY_BUFFER, testPoints, gl.STATIC_DRAW);
+
         // 创建缓冲区
         this.buffer = gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
 
         // 生成弧线点
         const arcPoints = this._generateArcPoints(start, end);
-        gl.bufferData(
-          gl.ARRAY_BUFFER,
-          new Float32Array(arcPoints),
-          gl.STATIC_DRAW
-        );
+        console.log(`arcPoints:`, arcPoints);
+        // gl.bufferData(
+        //     gl.ARRAY_BUFFER,
+        //     new Float32Array(arcPoints),
+        //     gl.STATIC_DRAW
+        // );
 
         // 记录属性和创建时间
         this.startTime = performance.now();
         this.numPoints = arcPoints.length / 4; // 每个点4个属性值
 
         console.log(`弧线点数量: ${this.numPoints}`);
+        this.program = program;
       },
 
       // 渲染图层
       render: (gl, matrix) => {
+        // console.log("this 是什么:", this);
+        // console.log("program 是:", this.program);
+        // console.log("matrix 是:", matrix);
         if (!this.program) {
           console.warn(`图层 ${id} 的着色器程序未初始化`);
           return;
@@ -328,12 +354,13 @@ export class FlowingArcEffect {
         const uFlowColor = gl.getUniformLocation(this.program, "u_flow_color");
         const uOpacity = gl.getUniformLocation(this.program, "u_opacity");
 
-        // 设置矩阵
+        // 设置矩阵 - 修复：使用完整矩阵而不是投影矩阵
         gl.uniformMatrix4fv(uMatrix, false, matrix.projectionMatrix);
 
         // 计算动画时间
         const elapsedSeconds = (performance.now() - this.startTime) / 1000.0;
         gl.uniform1f(uTime, elapsedSeconds % 3.0); // 使用较长的循环时间
+        // console.log('elapsedSeconds', elapsedSeconds);
 
         // 设置弧线高度因子
         gl.uniform1f(uHeightFactor, arcHeight);
@@ -373,8 +400,10 @@ export class FlowingArcEffect {
         // 设置线宽 (注意WebGL的线宽限制)
         gl.lineWidth(Math.min(10, settings.lineWidth));
 
-        // 绘制线条
-        gl.drawArrays(gl.LINE_STRIP, 0, this.numPoints);
+        // 绘制线条 - 使用LINE_STRIP代替POINTS来绘制连续线条
+        // gl.drawArrays(gl.POINTS, 0, this.numPoints);
+
+        gl.drawArrays(gl.POINTS, 0, 1);
 
         // 重绘以持续动画
         this.map.triggerRepaint();
@@ -404,7 +433,7 @@ export class FlowingArcEffect {
    * 生成弧线上的点坐标
    * @private
    */
-  _generateArcPoints(start, end) {
+  _generateArcPoints(startLngLat, endLngLat) {
     // 增加点的数量以获得更平滑的曲线
     const numPoints = 150;
     const points = [];
@@ -412,11 +441,18 @@ export class FlowingArcEffect {
     for (let i = 0; i <= numPoints; i++) {
       const progress = i / numPoints;
 
+      // 线性插值经纬度
+      const lon = startLngLat[0] + (endLngLat[0] - startLngLat[0]) * progress;
+      const lat = startLngLat[1] + (endLngLat[1] - startLngLat[1]) * progress;
+
+      // 转换为墨卡托坐标
+      const merc = maplibregl.MercatorCoordinate.fromLngLat({ lon, lat });
+
       points.push(
-        start[0], // x (经度)
-        start[1], // y (纬度)
-        progress, // z (用于存储进度)
-        progress // 进度值
+        merc.x, // x (墨卡托经度)
+        merc.y, // y (墨卡托纬度)
+        progress, // z (用于插值计算)
+        progress // 进度值 (用于动画)
       );
     }
 
@@ -424,32 +460,30 @@ export class FlowingArcEffect {
   }
 
   /**
-   * 计算两点之间的距离
+   * 计算两点之间的距离（单位：米）
    * @private
    */
   _calculateDistance(point1, point2) {
-    // 使用哈弗辛公式计算球面距离
     const toRad = degree => (degree * Math.PI) / 180;
 
-    const lat1 = toRad(point1[1]);
-    const lon1 = toRad(point1[0]);
-    const lat2 = toRad(point2[1]);
-    const lon2 = toRad(point2[0]);
+    const lat1 = point1[1];
+    const lon1 = point1[0];
+    const lat2 = point2[1];
+    const lon2 = point2[0];
 
-    const dLat = lat2 - lat1;
-    const dLon = lon2 - lon1;
+    const R = 6371000; // 地球半径（单位：米）
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
 
-    // 哈弗辛公式
     const a =
       Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-      Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      Math.cos(toRad(lat1)) *
+        Math.cos(toRad(lat2)) *
+        Math.sin(dLon / 2) *
+        Math.sin(dLon / 2);
 
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 
-    // 地球半径 (单位：度)
-    const R = 180 / Math.PI;
-
-    // 返回距离 (单位：度)
     return R * c;
   }
 

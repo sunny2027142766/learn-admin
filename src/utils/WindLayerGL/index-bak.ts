@@ -32,8 +32,11 @@ declare class WindGL {
   constructor(gl: WebGLRenderingContext | WebGL2RenderingContext);
 
   resize(): void;
+
   setColorRamp(colors: ColorRamp): void;
+
   setWind(windData: WindData): void;
+
   draw(): void;
 
   numParticles: number;
@@ -274,7 +277,7 @@ class WindLayerGL {
    * MapLibre 渲染循环中调用
    * @param gl WebGL上下文
    */
-  render(gl: WebGLRenderingContext | WebGL2RenderingContext): void {
+  render(_gl: WebGLRenderingContext | WebGL2RenderingContext): void {
     if (!this.isInitialized || !this.windGL) return;
 
     const now = performance.now();

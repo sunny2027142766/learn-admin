@@ -23,7 +23,7 @@ export function drawFlowLines(
     lineIdPrefix = "flow-line"
   } = options;
 
-  let frame = 0;
+  let _frame = 0;
 
   targets.forEach((target, i) => {
     const id = `${lineIdPrefix}-${i}`;
