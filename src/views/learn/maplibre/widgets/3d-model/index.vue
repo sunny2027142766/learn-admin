@@ -15,9 +15,99 @@ const add3DModel = () => {
   window.maplibre.addLayer(modelLayer);
 };
 
+import { MapboxOverlay } from "@deck.gl/mapbox";
+import AnimatedArcLayer from "@/utils/AnimatedArcLayer";
+
+const data = [
+  {
+    sourcePosition: [-122.41669, 37.7853, 1000],
+    targetPosition: [-122.45, 37.78, 2000],
+    sourceTimestamp: 0,
+    targetTimestamp: 10
+  },
+  {
+    sourcePosition: [-122.41669, 37.7853, 1000],
+    targetPosition: [-122.4, 37.79, 2000],
+    sourceTimestamp: 5,
+    targetTimestamp: 15
+  }
+];
+
+let time = 0;
+let deckOverlay: MapboxOverlay;
+const timeRange: [number, number] = [0, 1000];
+
+function renderDeckLayer() {
+  const layer = new AnimatedArcLayer({
+    id: "animated-arc-layer",
+    data,
+    getSourcePosition: d => d.sourcePosition,
+    getTargetPosition: d => d.targetPosition,
+    getSourceTimestamp: d => d.sourceTimestamp,
+    getTargetTimestamp: d => d.targetTimestamp,
+    timeRange: [time, time + 5], // 可滑动时间窗口
+    getWidth: 4,
+    getSourceColor: [63, 81, 181],
+    getTargetColor: [63, 181, 173],
+    updateTriggers: {
+      timeRange: time
+    }
+  });
+
+  deckOverlay.setProps({
+    layers: [layer]
+  });
+}
+
+function startAnimation(map) {
+  deckOverlay = new MapboxOverlay({
+    layers: []
+  });
+
+  map.addControl(deckOverlay);
+
+  function animate() {
+    time += 0.2;
+    renderDeckLayer();
+    requestAnimationFrame(animate);
+  }
+
+  animate();
+}
+
 const addLines = () => {
-  const layer = initThreeLayer();
-  window.maplibre.addLayer(layer);
+  const map = window.maplibre;
+  let currentTime = 0;
+  const overlay = new MapboxOverlay({ layers: [] });
+
+  function animate() {
+    currentTime += 0.2;
+    const newLayer = new AnimatedArcLayer({
+      id: "animated-arc",
+      data: [
+        {
+          sourcePosition: [120.1551, 30.2741],
+          targetPosition: [113.2644, 23.1291],
+          sourceTimestamp: 0,
+          targetTimestamp: 10
+        }
+      ],
+      getSourcePosition: d => d.sourcePosition,
+      getTargetPosition: d => d.targetPosition,
+      getSourceTimestamp: d => d.sourceTimestamp,
+      getTargetTimestamp: d => d.targetTimestamp,
+      getSourceColor: [0, 255, 0],
+      getTargetColor: [255, 0, 0],
+      getWidth: 3,
+      timeRange: [currentTime, currentTime + 3]
+    });
+
+    overlay.setProps({ layers: [newLayer] });
+    requestAnimationFrame(animate);
+  }
+
+  map.addControl(overlay);
+  animate();
 };
 
 const addSituation = () => {
