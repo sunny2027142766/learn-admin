@@ -12,6 +12,7 @@
     "eslint --cache --fix",
     "stylelint --fix --allow-empty-input"
   ],
+  "*.svg": [],
   "*.{css,scss,html}": [
     "prettier --cache --ignore-unknown --write",
     "stylelint --fix --allow-empty-input"

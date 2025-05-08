@@ -36,26 +36,32 @@
   filter: invert(80%);
 }
 
-.custom-marker {
+.YWJ-marker {
   position: relative;
-  width: 137px;
-  height: 34px;
+  top: 70px !important;
+  left: -25px !important;
+  width: 109px;
+  height: 156px;
   pointer-events: auto;
-}
 
-.custom-marker svg {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 137px;
-  height: 34px;
-}
+  svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 109px;
+    height: 156px;
+  }
 
-.custom-marker .marker-text {
-  position: absolute;
-  top: 8px;
-  left: 12px;
-  font-size: 14px;
-  color: white;
-  pointer-events: none;
+  .YWJ-marker-label {
+    position: absolute;
+    top: 28px;
+    right: 48px;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: normal;
+    color: #fff;
+    pointer-events: none;
+    transform: rotate(30deg);
+  }
 }
