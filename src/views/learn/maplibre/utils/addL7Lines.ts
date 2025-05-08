@@ -8,7 +8,7 @@ export const cityGeoJSON = {
     // Points
     {
       type: "Feature",
-      properties: { name: "郑州" },
+      properties: { name: "郑州", value: "27.1GB→21MB" },
       geometry: {
         type: "Point",
         coordinates: [113.63420948334027, 34.722505012304964]
@@ -16,7 +16,7 @@ export const cityGeoJSON = {
     },
     {
       type: "Feature",
-      properties: { name: "洛阳" },
+      properties: { name: "洛阳", value: "27.1GB→21MB" },
       geometry: {
         type: "Point",
         coordinates: [111.58855899044386, 33.99457933479026]
@@ -24,7 +24,7 @@ export const cityGeoJSON = {
     },
     {
       type: "Feature",
-      properties: { name: "南阳" },
+      properties: { name: "南阳", value: "27.1GB→21MB" },
       geometry: {
         type: "Point",
         coordinates: [112.853780219329, 33.38942352155681]
@@ -32,7 +32,7 @@ export const cityGeoJSON = {
     },
     {
       type: "Feature",
-      properties: { name: "周口" },
+      properties: { name: "周口", value: "27.1GB→21MB" },
       geometry: {
         type: "Point",
         coordinates: [114.44466108211128, 33.442559768271124]
@@ -40,7 +40,7 @@ export const cityGeoJSON = {
     },
     {
       type: "Feature",
-      properties: { name: "商丘" },
+      properties: { name: "商丘", value: "27.1GB→21MB" },
       geometry: {
         type: "Point",
         coordinates: [115.78954217978878, 34.47009880009266]
@@ -48,7 +48,7 @@ export const cityGeoJSON = {
     },
     {
       type: "Feature",
-      properties: { name: "北京" },
+      properties: { name: "北京", value: "27.1GB→21MB" },
       geometry: { type: "Point", coordinates: [116.407396, 39.9042] }
     },
     // LineStrings (郑州 -> others)
@@ -111,9 +111,8 @@ export const cityGeoJSON = {
 };
 
 export const addL7LineLayer = () => {
-  const map = window.maplibre; // 获取 maplibre-gl 地图实例
+  const map = window.maplibre;
 
-  // 创建 AntV L7 场景
   const scene = new Scene({
     id: "map",
     map: new Map({
@@ -130,8 +129,7 @@ export const addL7LineLayer = () => {
         return { lng1, lat1, lng2, lat2 };
       });
 
-    // 创建线层并设置动画
-    const layer = new LineLayer({
+    const lineLayer = new LineLayer({
       blend: "normal"
     })
       .source(data, {
@@ -143,18 +141,27 @@ export const addL7LineLayer = () => {
           y1: "lat2"
         }
       })
-      .size(5)
+      .size(3)
       .shape("arc3d")
-      .color("#0C47BF")
+      .color("#00FFFF")
       .animate({
-        interval: 1,
-        trailLength: 1,
-        duration: 5
+        interval: 0.5, // 动画帧间隔（越小越顺滑）
+        trailLength: 3, // 拖尾长度（越大拖尾越明显）
+        duration: 3 // 一个周期耗时（秒）
       })
       .style({
-        opacity: 1
+        // opacity: 1,
+        // segmentNumber: 30,
+        lineTexture: false,
+        iconStep: 30,
+        texture: "/static/images/light-beam.png",
+        textureBlend: "replace"
+        // sourceColor: "#80BCE1",
+        // targetColor: "#00FFFF",
+        // linearDir: "horizontal"
       });
-    scene.addLayer(layer);
+
+    scene.addLayer(lineLayer);
   });
 };
 
