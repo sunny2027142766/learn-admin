@@ -48,6 +48,7 @@
     "url": "https://github.com/xiaoxian521"
   },
   "dependencies": {
+    "@antv/l7": "^2.22.5",
     "@jindin/mapbox-gl-wind-layer": "^0.0.2",
     "@pureadmin/descriptions": "^1.2.1",
     "@pureadmin/table": "^3.2.1",
@@ -66,7 +67,7 @@
     "js-cookie": "^3.0.5",
     "leaflet": "^1.9.4",
     "localforage": "^1.10.0",
-    "maplibre-gl": "^5.2.0",
+    "maplibre-gl": "^5.5.0",
     "mitt": "^3.0.1",
     "nprogress": "^0.2.0",
     "path-browserify": "^1.0.1",

@@ -14,7 +14,11 @@
     <script src="/static/lib/windy.js"></script>
     <script src="/static/lib/wind-gl.js"></script>
     <script>
-      window.process = {};
+      window.process = {
+        env: {
+          POLYGON_CLIPPING_MAX_QUEUE_SIZE: 1e6
+        }
+      };
     </script>
   </head>
 

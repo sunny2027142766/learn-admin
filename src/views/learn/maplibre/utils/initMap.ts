@@ -1,40 +1,5 @@
 import maplibregl from "maplibre-gl";
-import * as turf from "@turf/turf";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { HENAN } from "../data";
-
-const _addHenanProvince = (map: maplibregl.Map) => {
-  map.addSource("henan-boundary", {
-    type: "geojson",
-    data: HENAN as any
-  });
-  const henanGeometry = HENAN.features[0].geometry;
-  const henanFeature = turf.feature(henanGeometry as any);
-  const mask = turf.mask(henanFeature);
-
-  map.addSource("world-mask", {
-    type: "geojson",
-    data: mask as any
-  });
-  map.addLayer({
-    id: "global-mask",
-    type: "fill",
-    source: "world-mask",
-    paint: {
-      "fill-color": "rgba(0, 0, 50, 0.7)"
-    }
-  });
-  map.addLayer({
-    id: "henan-highlight-line",
-    type: "line",
-    source: "henan-boundary",
-    paint: {
-      "line-color": "rgba(50, 146, 173)",
-      "line-width": 8,
-      "line-opacity": 1
-    }
-  });
-};
 
 export default function initMap() {
   const { center } = GLOBLALCONFIG.maplibreConfig;

@@ -47,26 +47,44 @@ export default class AnimatedArcLayer<DataT = any, ExtraProps> extends ArcLayer<
   getShaders() {
     const shaders = super.getShaders();
     shaders.inject = {
+      // 顶点着色器声明额外属性
       "vs:#decl": `\
 in float instanceSourceTimestamp;
 in float instanceTargetTimestamp;
 out float vTimestamp;
 `,
+
       "vs:#main-end": `\
 vTimestamp = mix(instanceSourceTimestamp, instanceTargetTimestamp, segmentRatio);
 `,
+
+      // 片元着色器声明
       "fs:#decl": `\
 in float vTimestamp;
 `,
+
+      // 扫光计算逻辑（修复后的 alpha 声明）
       "fs:#main-start": `\
-if (vTimestamp < trips.timeRange.x || vTimestamp > trips.timeRange.y) {
+float head = trips.timeRange.y;
+float tail = trips.timeRange.x;
+float width = 0.1; // 扫光宽度
+float alpha = smoothstep(tail, tail + width, vTimestamp) * smoothstep(head, head - width, vTimestamp);
+if (vTimestamp < tail || vTimestamp > head) {
   discard;
 }
 `,
+
+      // 调整颜色强度
       "fs:DECKGL_FILTER_COLOR": `\
-color.a *= (vTimestamp - trips.timeRange.x) / (trips.timeRange.y - trips.timeRange.x);
+float head = trips.timeRange.y;
+float tail = trips.timeRange.x;
+float width = 0.1;
+float alpha = smoothstep(tail, tail + width, vTimestamp) * smoothstep(head, head - width, vTimestamp);
+color.a *= alpha;
+color.rgb += vec3(0.5 * alpha);
 `
     };
+
     shaders.modules = [...shaders.modules, tripsUniforms];
     return shaders;
   }

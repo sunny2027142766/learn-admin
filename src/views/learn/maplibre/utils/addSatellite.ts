@@ -1,7 +1,6 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type maplibregl from "maplibre-gl";
-import type * as turf from "@turf/turf";
 
 export async function addSatellite(map: maplibregl.Map) {
   const scene = new THREE.Scene();
@@ -10,7 +9,7 @@ export async function addSatellite(map: maplibregl.Map) {
   let satellite: THREE.Object3D | null = null;
 
   // 存储轨迹点
-  let trackPoints: turf.helpers.Coord[] = [];
+  let trackPoints: any = [];
 
   // 加载卫星模型
   loader.load(satelliteUrl, gltf => {
