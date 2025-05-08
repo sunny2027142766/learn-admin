@@ -237,8 +237,7 @@ export class FlowingArcEffect {
                     // 应用透明度
                     color.a *= u_opacity;
 
-                    // gl_FragColor = color;
-                    out_color = vec4(0.0, 1.0, 0.0, 1.0);
+                    out_color = vec4(color);
                   }
                 `;
 
@@ -288,16 +287,8 @@ export class FlowingArcEffect {
 
         console.log(`着色器程序创建成功 ${id}`);
 
-        const testPoints = new Float32Array([
-          0,
-          0,
-          0,
-          0 // 你地图中心附近的坐标投影结果
-        ]);
-
         const buffer = gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-        gl.bufferData(gl.ARRAY_BUFFER, testPoints, gl.STATIC_DRAW);
 
         // 创建缓冲区
         this.buffer = gl.createBuffer();
@@ -306,11 +297,11 @@ export class FlowingArcEffect {
         // 生成弧线点
         const arcPoints = this._generateArcPoints(start, end);
         console.log(`arcPoints:`, arcPoints);
-        // gl.bufferData(
-        //     gl.ARRAY_BUFFER,
-        //     new Float32Array(arcPoints),
-        //     gl.STATIC_DRAW
-        // );
+        gl.bufferData(
+          gl.ARRAY_BUFFER,
+          new Float32Array(arcPoints),
+          gl.STATIC_DRAW
+        );
 
         // 记录属性和创建时间
         this.startTime = performance.now();
@@ -322,9 +313,6 @@ export class FlowingArcEffect {
 
       // 渲染图层
       render: (gl, matrix) => {
-        // console.log("this 是什么:", this);
-        // console.log("program 是:", this.program);
-        // console.log("matrix 是:", matrix);
         if (!this.program) {
           console.warn(`图层 ${id} 的着色器程序未初始化`);
           return;
@@ -399,13 +387,12 @@ export class FlowingArcEffect {
         gl.enable(gl.DEPTH_TEST);
         gl.depthFunc(gl.LEQUAL);
 
-        // 设置线宽 (注意WebGL的线宽限制)
+        // 设置线宽
         gl.lineWidth(Math.min(10, settings.lineWidth));
+        console.log("line width", gl.getParameter(gl.LINE_WIDTH));
 
-        // 绘制线条 - 使用LINE_STRIP代替POINTS来绘制连续线条
-        gl.drawArrays(gl.POINTS, 0, this.numPoints);
-
-        // gl.drawArrays(gl.POINTS, 0, 1);
+        // 绘制线条
+        gl.drawArrays(gl.LINK_STATUS, 0, this.numPoints);
 
         // 重绘以持续动画
         this.map.triggerRepaint();

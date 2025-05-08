@@ -34,7 +34,7 @@ onUnmounted(() => {
 
 const addSvgmarker = () => {
   fetchData("/data/410000_full.json").then(data => {
-    addMarkersFromGeoJSON(window.maplibre, data);
+    addMarkersFromGeoJSON(window.maplibre, data, "GJZ");
   });
 };
 
@@ -155,7 +155,7 @@ const addFlowingArcEffect = () => {
     lineColor: "#3388ff", // 线条颜色
     flowColor: "#ffffff", // 流动效果颜色
     flowSpeed: 1.2, // 流动速度
-    lineWidth: 3, // 线条宽度
+    lineWidth: 10, // 线条宽度
     opacity: 0.8 // 透明度
   });
 };
