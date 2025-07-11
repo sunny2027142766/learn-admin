@@ -110,6 +110,9 @@ importers:
       vue-types:
         specifier: ^5.1.3
         version: 5.1.3(vue@3.5.13(typescript@5.6.3))
+      webgl-utils:
+        specifier: ^1.0.1
+        version: 1.0.1
     devDependencies:
       '@commitlint/cli':
         specifier: ^19.6.0
@@ -5242,6 +5245,9 @@ packages:
 
   web-worker-helper@0.0.3:
     resolution: {integrity: sha512-/TllNPjGenDwjE67M16TD9ALwuY847/zIoH7r+e5rSeG4kEa3HiMTAsUDj80yzIzhtshkv215KfsnQ/RXR3nVA==}
+
+  webgl-utils@1.0.1:
+    resolution: {integrity: sha512-ox5xQ3YkrrOR6pCZHTOud49zzMXP9LnXzx7jIQvHOinV4FK59rGGJURw2Lq1cCTPgMVU2wAWq7e6vEVjz9FdBw==}
 
   webpack-code-inspector-plugin@0.18.2:
     resolution: {integrity: sha512-sSUgrISb8KqKGiX+AvKA5FAdiOh41nEX/EU+c/d1ChYQmwLDdWXxsMyAs494R3r+ihVUchhLalb9V6TvDKTOCA==}
@@ -11765,6 +11771,8 @@ snapshots:
   web-streams-polyfill@3.3.3: {}
 
   web-worker-helper@0.0.3: {}
+
+  webgl-utils@1.0.1: {}
 
   webpack-code-inspector-plugin@0.18.2:
     dependencies:
