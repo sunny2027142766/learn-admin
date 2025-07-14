@@ -23,6 +23,14 @@ export default {
       meta: {
         title: "form模板"
       }
+    },
+    {
+      path: "/template/tableForm",
+      name: "TemplateTableForm",
+      component: () => import("@/views/template/tableForm/index.vue"),
+      meta: {
+        title: "tableForm模板"
+      }
     }
   ]
 } satisfies RouteConfigsTable;
