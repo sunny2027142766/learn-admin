@@ -28,7 +28,7 @@ const columns = [
 
 const [state, pagination, rowSelection, currentChange, sizeChange, newQuery] =
   usePageByGet(
-    "/template/list",
+    "/fanglei/pro/info/list",
     {
       pageNum: 1,
       pageSize: 10

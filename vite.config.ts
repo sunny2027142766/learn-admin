@@ -26,9 +26,13 @@ export default ({ mode }: ConfigEnv): UserConfigExport => {
       // 本地跨域代理 https://cn.vitejs.dev/config/server-options.html#server-proxy
       proxy: {
         "/api": {
-          target: "http://192.168.74.171:3000",
+          target: "http://192.168.13.41:18081",
           changeOrigin: true,
           rewrite: path => path.replace(/^\/api/, "")
+        },
+        "/fanglei": {
+          target: "http://192.168.13.41:18081",
+          changeOrigin: true
         }
       },
       // 预热文件以提前转换和缓存结果，降低启动期间的初始页面加载时长并防止转换瀑布
