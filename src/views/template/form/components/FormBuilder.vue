@@ -9,6 +9,7 @@ import {
 } from "element-plus";
 import { computed, useTemplateRef, h, useSlots, type Component } from "vue";
 import SignaturePad from "./SignaturePad.vue";
+import TableButtonGroup from "./TableButtonGroup.vue";
 
 defineOptions({
   name: "FormBuilder"
@@ -16,7 +17,7 @@ defineOptions({
 
 const props = defineProps<{
   formItems: any[];
-  rules: FormRules;
+  rules?: FormRules;
 }>();
 
 const modelValue = defineModel();
@@ -49,7 +50,8 @@ const componentMap = {
   input: ElInput,
   number: ElInputNumber,
   select: transformOptions(ElSelect, ElOption),
-  signaturePad: SignaturePad
+  signaturePad: SignaturePad,
+  tableButtonGroup: TableButtonGroup
 };
 
 function getComponent(item) {
