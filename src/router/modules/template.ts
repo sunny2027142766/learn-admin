@@ -31,6 +31,14 @@ export default {
       meta: {
         title: "tableForm模板"
       }
+    },
+    {
+      path: "/template/mapDivEdit",
+      name: "TemplateMapDivEdit",
+      component: () => import("@/views/template/mapDivEdit/index.vue"),
+      meta: {
+        title: "mapDivEdit模板"
+      }
     }
   ]
 } satisfies RouteConfigsTable;
