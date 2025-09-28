@@ -10,6 +10,7 @@ import {
 import { computed, useTemplateRef, h, useSlots, type Component } from "vue";
 import SignaturePad from "./SignaturePad.vue";
 import TableButtonGroup from "./TableButtonGroup.vue";
+import CameraUploader from "./CameraUploader.vue";
 
 defineOptions({
   name: "FormBuilder"
@@ -51,7 +52,8 @@ const componentMap = {
   number: ElInputNumber,
   select: transformOptions(ElSelect, ElOption),
   signaturePad: SignaturePad,
-  tableButtonGroup: TableButtonGroup
+  tableButtonGroup: TableButtonGroup,
+  cameraUploader: CameraUploader
 };
 
 function getComponent(item) {

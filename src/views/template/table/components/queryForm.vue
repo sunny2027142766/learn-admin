@@ -71,6 +71,15 @@ const formItems = computed(() => [
     key: "signatures",
     type: "signaturePad",
     span: 12
+  },
+  {
+    label: "拍照上传",
+    key: "files",
+    type: "cameraUploader",
+    span: 12,
+    onUpload: (formData: FormData) => {
+      console.log(`[zcy]: formData`, formData);
+    }
   }
 ]);
 
