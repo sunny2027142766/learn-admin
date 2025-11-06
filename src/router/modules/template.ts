@@ -39,6 +39,14 @@ export default {
       meta: {
         title: "mapDivEdit模板"
       }
+    },
+    {
+      path: "/template/SVGEditor",
+      name: "SVGEditor",
+      component: () => import("@/views/template/SVGEditor/index.vue"),
+      meta: {
+        title: "SVGEditor"
+      }
     }
   ]
 } satisfies RouteConfigsTable;
