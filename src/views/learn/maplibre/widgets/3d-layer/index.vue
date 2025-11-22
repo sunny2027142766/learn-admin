@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import maplibregl, { CustomLayerInterface } from "maplibre-gl";
+import { UNSELECT_ACTION_TYPE } from "echarts/types/src/util/states";
 
 // 创建一个自定义样式层来实现WebGL内容 3d
 const highlightLayer: CustomLayerInterface = {
@@ -295,6 +296,684 @@ const highlightLayer2 = {
 function addCustomLayer2() {
   window.maplibre.addLayer(highlightLayer2);
 }
+
+const highlightLayer3: CustomLayerInterface = {
+  id: "highlight3",
+  type: "custom",
+  shaderMap: new Map(),
+
+  getShader(gl, shaderDescription) {
+    if (this.shaderMap.has(shaderDescription.variantName)) {
+      return this.shaderMap.get(shaderDescription.variantName);
+    }
+    const vertexSource = `#version 300 es
+            ${shaderDescription.vertexShaderPrelude}
+            ${shaderDescription.define}
+
+            in vec2 a_pos;
+
+            void main() {
+                gl_Position = projectTile(a_pos);
+            }`;
+
+    const fragmentSource = `#version 300 es
+
+            out highp vec4 fragColor;
+            void main() {
+                fragColor = vec4(1.0, 0.0, 1.0, 0.75);
+            }`;
+
+    const vertexShader = gl.createShader(gl.VERTEX_SHADER);
+    gl.shaderSource(vertexShader, vertexSource);
+    gl.compileShader(vertexShader);
+
+    const fragmentShader = gl.createShader(gl.FRAGMENT_SHADER);
+    gl.shaderSource(fragmentShader, fragmentSource);
+    gl.compileShader(fragmentShader);
+
+    const program = gl.createProgram();
+    gl.attachShader(program, vertexShader);
+    gl.attachShader(program, fragmentShader);
+    gl.linkProgram(program);
+
+    this.aPos = gl.getAttribLocation(program, "a_pos");
+
+    this.shaderMap.set(shaderDescription.variantName, program);
+
+    return program;
+  },
+
+  onAdd(map, gl) {
+    // 定义 5 个城市坐标
+    // const cities = [
+    //   { lng: 113.68, lat: 34.76 }, // 郑州
+    //   { lng: 112.45, lat: 34.62 }, // 洛阳
+    //   { lng: 112.54, lat: 33.0 }, // 南阳
+    //   { lng: 114.3, lat: 34.8 }, // 开封
+    //   { lng: 113.88, lat: 33.75 } // 平顶山
+    // ];
+    //
+    // const coords = cities.map(city =>
+    //   maplibregl.MercatorCoordinate.fromLngLat(city)
+    // );
+    //
+    // // 关键：定义多个三角形的顶点
+    // // 模式：gl.TRIANGLES - 每3个顶点构成一个独立三角形
+    // const vertices = new Float32Array([
+    //   // 三角形 1：郑州-南阳-洛阳
+    //   coords[0].x,
+    //   coords[0].y,
+    //   coords[2].x,
+    //   coords[2].y,
+    //   coords[1].x,
+    //   coords[1].y,
+    //
+    //   coords[0].x,
+    //   coords[0].y,
+    //   coords[3].x,
+    //   coords[3].y,
+    //   coords[4].x,
+    //   coords[4].y
+    // ]);
+
+    // 绘制一个河流状的带状图形（模拟黄河）
+    const riverPoints = [
+      { lng: 110.0, lat: 35.0 },
+      { lng: 111.0, lat: 35.2 },
+      { lng: 112.0, lat: 35.1 },
+      { lng: 113.0, lat: 34.8 },
+      { lng: 114.0, lat: 34.7 }
+    ];
+
+    const coords = riverPoints.map(p =>
+      maplibregl.MercatorCoordinate.fromLngLat(p)
+    );
+
+    // TRIANGLE_STRIP 顶点组织：之字形排列
+    // 每增加一个顶点，就与前两个顶点构成新三角形
+    //
+    // 顶点顺序：
+    //   0---2---4---6  (上边)
+    //   | \ | \ | \ |
+    //   1---3---5---7  (下边)
+    //
+    // 生成三角形：(0,1,2), (1,2,3), (2,3,4), ...
+
+    const width = 0.01; // 河流宽度（墨卡托坐标）
+    const vertices: number[] = [];
+
+    riverPoints.forEach((point, i) => {
+      const coord = coords[i];
+      // 上边点
+      vertices.push(coord.x, coord.y + width);
+      // 下边点
+      vertices.push(coord.x, coord.y - width);
+    });
+
+    this.buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
+    // gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
+
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.STATIC_DRAW);
+    console.log("✅ TRIANGLE_STRIP 顶点数:", vertices.length / 2);
+    console.log("📐 生成三角形数:", vertices.length / 2 - 2);
+  },
+
+  render(gl, args) {
+    const program = this.getShader(gl, args.shaderData);
+    gl.useProgram(program);
+    gl.uniformMatrix4fv(
+      gl.getUniformLocation(program, "u_projection_fallback_matrix"),
+      false,
+      args.defaultProjectionData.fallbackMatrix
+    );
+    gl.uniformMatrix4fv(
+      gl.getUniformLocation(program, "u_projection_matrix"),
+      false,
+      args.defaultProjectionData.mainMatrix
+    );
+    gl.uniform4f(
+      gl.getUniformLocation(program, "u_projection_tile_mercator_coords"),
+      ...args.defaultProjectionData.tileMercatorCoords
+    );
+    gl.uniform4f(
+      gl.getUniformLocation(program, "u_projection_clipping_plane"),
+      ...args.defaultProjectionData.clippingPlane
+    );
+    gl.uniform1f(
+      gl.getUniformLocation(program, "u_projection_transition"),
+      args.defaultProjectionData.projectionTransition
+    );
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
+    gl.enableVertexAttribArray(this.aPos);
+    gl.vertexAttribPointer(this.aPos, 2, gl.FLOAT, false, 0, 0);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    // gl.drawArrays(gl.TRIANGLES, 0, 6);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 10);
+  }
+};
+
+function addCustomLayer3() {
+  window.maplibre.addLayer(highlightLayer3);
+}
+
+const highlightLayer4: CustomLayerInterface = {
+  id: "highlight4",
+  type: "custom",
+  shaderMap: new Map(),
+  vertexBuffer: null as WebGLBuffer | null,
+  indexBuffer: null as WebGLBuffer | null,
+  indexCount: 0,
+
+  getShader(gl, shaderDescription) {
+    if (this.shaderMap.has(shaderDescription.variantName)) {
+      return this.shaderMap.get(shaderDescription.variantName);
+    }
+    const vertexSource = `#version 300 es
+            ${shaderDescription.vertexShaderPrelude}
+            ${shaderDescription.define}
+
+            in vec2 a_pos;
+
+            void main() {
+                gl_Position = projectTile(a_pos);
+            }`;
+
+    const fragmentSource = `#version 300 es
+
+            out highp vec4 fragColor;
+            void main() {
+                fragColor = vec4(0.9, 0.6, 0.2, 0.6);
+            }`;
+
+    const vertexShader = gl.createShader(gl.VERTEX_SHADER);
+    gl.shaderSource(vertexShader, vertexSource);
+    gl.compileShader(vertexShader);
+
+    const fragmentShader = gl.createShader(gl.FRAGMENT_SHADER);
+    gl.shaderSource(fragmentShader, fragmentSource);
+    gl.compileShader(fragmentShader);
+
+    const program = gl.createProgram();
+    gl.attachShader(program, vertexShader);
+    gl.attachShader(program, fragmentShader);
+    gl.linkProgram(program);
+
+    this.aPos = gl.getAttribLocation(program, "a_pos");
+
+    this.shaderMap.set(shaderDescription.variantName, program);
+
+    return program;
+  },
+
+  onAdd(map, gl) {
+    // 创建一个 3x3 的网格（9个顶点，8个三角形）
+    //
+    // 网格布局：
+    //   0---1---2
+    //   |   |   |
+    //   3---4---5
+    //   |   |   |
+    //   6---7---8
+    //
+    // 优势：顶点只存储一次，通过索引复用
+
+    const gridSize = 3;
+    const startLng = 112.0;
+    const startLat = 34.0;
+    const step = 0.5; // 网格间距
+
+    const vertices = [];
+    const indices = [];
+
+    // 生成顶点
+    for (let row = 0; row < gridSize; row++) {
+      for (let col = 0; col < gridSize; col++) {
+        const coord = maplibregl.MercatorCoordinate.fromLngLat({
+          lng: startLng + col * step,
+          lat: startLat + row * step
+        });
+        vertices.push(coord.x, coord.y);
+      }
+    }
+
+    // 生成索引（构建三角形）
+    // 每个格子由2个三角形组成
+    for (let row = 0; row < gridSize - 1; row++) {
+      for (let col = 0; col < gridSize - 1; col++) {
+        const topLeft = row * gridSize + col;
+        const topRight = topLeft + 1;
+        const bottomLeft = topLeft + gridSize;
+        const bottomRight = bottomLeft + 1;
+
+        // 第一个三角形（左上）
+        indices.push(topLeft, bottomLeft, topRight);
+        // 第二个三角形（右下）
+        indices.push(bottomLeft, topRight, bottomRight);
+      }
+    }
+
+    this.vertexBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.vertexBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.STATIC_DRAW);
+
+    this.indexBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.indexBuffer);
+    gl.bufferData(
+      gl.ELEMENT_ARRAY_BUFFER,
+      new Uint16Array(indices),
+      gl.STATIC_DRAW
+    );
+    this.indexCount = indices.length;
+    console.log("✅ 顶点数:", vertices.length / 2);
+    console.log("📐 索引数:", indices.length);
+    console.log("🔺 三角形数:", indices.length / 3);
+    console.log(
+      "💾 节省内存:",
+      `${((1 - vertices.length / 2 / ((indices.length * 2) / 3)) * 100).toFixed(1)}%`
+    );
+  },
+
+  render(gl, args) {
+    const program = this.getShader(gl, args.shaderData);
+    gl.useProgram(program);
+    gl.uniformMatrix4fv(
+      gl.getUniformLocation(program, "u_projection_fallback_matrix"),
+      false,
+      args.defaultProjectionData.fallbackMatrix
+    );
+    gl.uniformMatrix4fv(
+      gl.getUniformLocation(program, "u_projection_matrix"),
+      false,
+      args.defaultProjectionData.mainMatrix
+    );
+    gl.uniform4f(
+      gl.getUniformLocation(program, "u_projection_tile_mercator_coords"),
+      ...args.defaultProjectionData.tileMercatorCoords
+    );
+    gl.uniform4f(
+      gl.getUniformLocation(program, "u_projection_clipping_plane"),
+      ...args.defaultProjectionData.clippingPlane
+    );
+    gl.uniform1f(
+      gl.getUniformLocation(program, "u_projection_transition"),
+      args.defaultProjectionData.projectionTransition
+    );
+
+    // 绑定顶点缓冲区
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.vertexBuffer);
+    gl.enableVertexAttribArray(this.aPos);
+    gl.vertexAttribPointer(this.aPos, 2, gl.FLOAT, false, 0, 0);
+    // 绑定索引缓冲区
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.indexBuffer);
+
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+    // 关键：使用 drawElements 而不是 drawArrays
+    // 参数：(模式, 索引数量, 索引类型, 偏移量)
+    gl.drawElements(gl.TRIANGLES, this.indexCount, gl.UNSIGNED_SHORT, 0);
+  }
+};
+
+function addCustomLayer4() {
+  window.maplibre.addLayer(highlightLayer4);
+}
+
+const highlightLayer5: CustomLayerInterface = {
+  id: "highlight5",
+  type: "custom",
+  shaderMap: new Map(),
+
+  getShader(gl, shaderDescription) {
+    if (this.shaderMap.has(shaderDescription.variantName)) {
+      return this.shaderMap.get(shaderDescription.variantName);
+    }
+    const vertexSource = `#version 300 es
+            ${shaderDescription.vertexShaderPrelude}
+            ${shaderDescription.define}
+
+            in vec2 a_pos;
+
+            void main() {
+                gl_Position = projectTile(a_pos);
+            }`;
+
+    const fragmentSource = `#version 300 es
+
+            out highp vec4 fragColor;
+            void main() {
+                fragColor = vec4(1.0, 0.0, 1.0, 0.75);
+            }`;
+
+    const vertexShader = gl.createShader(gl.VERTEX_SHADER);
+    gl.shaderSource(vertexShader, vertexSource);
+    gl.compileShader(vertexShader);
+
+    const fragmentShader = gl.createShader(gl.FRAGMENT_SHADER);
+    gl.shaderSource(fragmentShader, fragmentSource);
+    gl.compileShader(fragmentShader);
+
+    const program = gl.createProgram();
+    gl.attachShader(program, vertexShader);
+    gl.attachShader(program, fragmentShader);
+    gl.linkProgram(program);
+
+    this.aPos = gl.getAttribLocation(program, "a_pos");
+
+    this.shaderMap.set(shaderDescription.variantName, program);
+
+    return program;
+  },
+
+  onAdd(map, gl) {
+    // 中心点
+    const center = {
+      lng: 113.68,
+      lat: 34.76
+    };
+    const r = 100 * 1000;
+
+    const vertices = [];
+
+    const centerMercator = maplibregl.MercatorCoordinate.fromLngLat(center);
+    const metersPerUnit = centerMercator.meterInMercatorCoordinateUnits();
+    const radius = r * metersPerUnit;
+
+    console.log("1米 = ", metersPerUnit, "墨卡托单位");
+    console.log("1公里 = ", radius, "墨卡托单位");
+
+    vertices.push(centerMercator.x, centerMercator.y);
+    const step = (2 * Math.PI) / 5;
+    // 计算 5个 外顶点
+    for (let i = 0; i < 5; i++) {
+      const theta = -Math.PI / 2 + i * step;
+      const x = centerMercator.x + radius * Math.cos(theta);
+      const y = centerMercator.y + radius * Math.sin(theta);
+      vertices.push(x, y);
+    }
+
+    // 添加第一个在最后
+    const firstX = centerMercator.x + radius * Math.cos(-Math.PI / 2);
+    const firstY = centerMercator.y + radius * Math.sin(-Math.PI / 2);
+
+    vertices.push(firstX, firstY);
+
+    this.buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.STATIC_DRAW);
+  },
+
+  render(gl, args) {
+    const program = this.getShader(gl, args.shaderData);
+    gl.useProgram(program);
+    gl.uniformMatrix4fv(
+      gl.getUniformLocation(program, "u_projection_fallback_matrix"),
+      false,
+      args.defaultProjectionData.fallbackMatrix
+    );
+    gl.uniformMatrix4fv(
+      gl.getUniformLocation(program, "u_projection_matrix"),
+      false,
+      args.defaultProjectionData.mainMatrix
+    );
+    gl.uniform4f(
+      gl.getUniformLocation(program, "u_projection_tile_mercator_coords"),
+      ...args.defaultProjectionData.tileMercatorCoords
+    );
+    gl.uniform4f(
+      gl.getUniformLocation(program, "u_projection_clipping_plane"),
+      ...args.defaultProjectionData.clippingPlane
+    );
+    gl.uniform1f(
+      gl.getUniformLocation(program, "u_projection_transition"),
+      args.defaultProjectionData.projectionTransition
+    );
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
+    gl.enableVertexAttribArray(this.aPos);
+    gl.vertexAttribPointer(this.aPos, 2, gl.FLOAT, false, 0, 0);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.drawArrays(gl.TRIANGLE_FAN, 0, 7);
+  }
+};
+
+function addCustomLayer5() {
+  window.maplibre.addLayer(highlightLayer5);
+}
+
+/**
+ * 五角星需要 内外两圈顶点
+ * 可以通过两种方式实现
+ * 1. TRIANGLE_FAN
+ * 2. TRIANGLES 通过顶点索引
+ * 3. LINE_LOOP 只绘制外轮廓
+ */
+const highlightLayer6: CustomLayerInterface = {
+  id: "highlight6",
+  type: "custom",
+  shaderMap: new Map(),
+
+  getShader(gl, shaderDescription) {
+    this.shaderMap.clear(); // 调试时取消注释
+    if (this.shaderMap.has(shaderDescription.variantName)) {
+      return this.shaderMap.get(shaderDescription.variantName);
+    }
+    const vertexSource = `#version 300 es
+            ${shaderDescription.vertexShaderPrelude}
+            ${shaderDescription.define}
+
+            in vec2 a_pos;
+
+            uniform float u_time;
+            uniform float u_amplitude; // 振幅
+            uniform float u_pitch;  // 🆕 地图倾斜角度
+
+            void main() {
+                // vec2 pos = a_pos;
+                // // 计算偏移（墨卡托单位）
+                // float offset = sin(u_time) * u_amplitude;
+                // pos.y += offset;
+                //
+                // gl_Position = projectTile(pos);
+
+                vec4 position = projectTile(a_pos);
+
+                // 计算高度
+                float height = sin(u_time) * u_amplitude;
+
+                // 🆕 考虑地图倾斜（pitch）时的透视
+                // pitch = 0：俯视（垂直向上）
+                // pitch > 0：斜视（有透视效果）
+                float pitchFactor = cos(u_pitch);
+
+                position.y -= height * position.w * pitchFactor;
+
+                // 🆕 添加 Z 轴深度（可选，增强 3D 感）
+                position.z += height * position.w * sin(u_pitch) * 0.5;
+
+                gl_Position = position;
+            }`;
+
+    const fragmentSource = `#version 300 es
+            precision highp float;
+            out highp vec4 fragColor;
+
+            uniform float u_time;
+
+            void main() {
+                // fragColor = vec4(1.0, 0.0, 1.0, 0.75);
+                // 🔧 颜色随时间闪烁
+                float brightness = (sin(u_time) + 1.0) * 0.5;  // 0到1之间
+                fragColor = vec4(brightness, brightness, 0.0, 1.0);  // 黄色闪烁
+            }`;
+
+    const vertexShader = gl.createShader(gl.VERTEX_SHADER);
+    gl.shaderSource(vertexShader, vertexSource);
+    gl.compileShader(vertexShader);
+
+    const fragmentShader = gl.createShader(gl.FRAGMENT_SHADER);
+    gl.shaderSource(fragmentShader, fragmentSource);
+    gl.compileShader(fragmentShader);
+
+    const program = gl.createProgram();
+    gl.attachShader(program, vertexShader);
+    gl.attachShader(program, fragmentShader);
+    gl.linkProgram(program);
+
+    this.aPos = gl.getAttribLocation(program, "a_pos");
+
+    this.shaderMap.set(shaderDescription.variantName, program);
+
+    return program;
+  },
+
+  onAdd(map, gl) {
+    this.map = map;
+    // 中心点
+    const center = {
+      lng: 113.68,
+      lat: 34.76
+    };
+    const r = 100 * 1000;
+
+    const vertices = [];
+
+    const centerMercator = maplibregl.MercatorCoordinate.fromLngLat(center);
+    // vertices.push(centerMercator.x, centerMercator.y);
+
+    // 计算半径
+    const metersPerUnit = centerMercator.meterInMercatorCoordinateUnits();
+    const radius = r * metersPerUnit;
+    // 内半径 黄金比例 内半径 / 外半径 ≈ 0.328
+    const innerRadius = radius * 0.328;
+
+    const step = (2 * Math.PI) / 5;
+    // 交错生成外顶点和内顶点
+    // 计算 5个 外顶点
+    for (let i = 0; i < 5; i++) {
+      const theta = -Math.PI / 2 + i * step;
+      const beta = -Math.PI / 2 + step / 2 + i * step;
+
+      const x = centerMercator.x + radius * Math.cos(theta);
+      const y = centerMercator.y + radius * Math.sin(theta);
+      const x_i = centerMercator.x + innerRadius * Math.cos(beta);
+      const y_i = centerMercator.y + innerRadius * Math.sin(beta);
+      vertices.push(x, y);
+      vertices.push(x_i, y_i);
+    }
+
+    // 顶点索引示意：
+    // 0: 中心
+    // 1: 外0, 2: 内0
+    // 3: 外1, 4: 内1
+    // 5: 外2, 6: 内2
+    // 7: 外3, 8: 内3
+    // 9: 外4, 10: 内4
+
+    // 添加第一个在最后
+    const firstX = centerMercator.x + radius * Math.cos(-Math.PI / 2);
+    const firstY = centerMercator.y + radius * Math.sin(-Math.PI / 2);
+
+    vertices.push(firstX, firstY);
+
+    // 创建顶点索引
+    const indices = [];
+    for (let i = 0; i < 5; i++) {
+      const outerIndex = 1 + i * 2; // 外顶点 1，3，5，7
+      const innerIndex = 2 + i * 2; // 内顶点 2,4,6,8,10
+      const nextOuterIndex = 1 + ((i + 1) % 5) * 2; // i === 4 时候，nextOuterIndex 为 1
+
+      // 三角形 1
+      indices.push(0, outerIndex, innerIndex);
+      indices.push(0, innerIndex, nextOuterIndex);
+    }
+
+    this.indexCount = indices.length;
+
+    // 🆕 记录开始时间
+    this.startTime = Date.now();
+
+    // 🆕 动画参数
+    this.amplitude = 0.01; // 振幅
+    this.speed = 2.0; // 速度（频率）
+
+    // 创建顶点缓冲区
+    this.vertexBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.vertexBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.STATIC_DRAW);
+
+    // 创建索引缓冲区
+    this.indexBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.indexBuffer);
+    gl.bufferData(
+      gl.ELEMENT_ARRAY_BUFFER,
+      new Uint16Array(indices),
+      gl.STATIC_DRAW
+    );
+  },
+
+  render(gl, args) {
+    const program = this.getShader(gl, args.shaderData);
+    gl.useProgram(program);
+    gl.uniformMatrix4fv(
+      gl.getUniformLocation(program, "u_projection_fallback_matrix"),
+      false,
+      args.defaultProjectionData.fallbackMatrix
+    );
+    gl.uniformMatrix4fv(
+      gl.getUniformLocation(program, "u_projection_matrix"),
+      false,
+      args.defaultProjectionData.mainMatrix
+    );
+    gl.uniform4f(
+      gl.getUniformLocation(program, "u_projection_tile_mercator_coords"),
+      ...args.defaultProjectionData.tileMercatorCoords
+    );
+    gl.uniform4f(
+      gl.getUniformLocation(program, "u_projection_clipping_plane"),
+      ...args.defaultProjectionData.clippingPlane
+    );
+    gl.uniform1f(
+      gl.getUniformLocation(program, "u_projection_transition"),
+      args.defaultProjectionData.projectionTransition
+    );
+
+    // 🆕 计算当前时间（秒）
+    const currentTime = (Date.now() - this.startTime) / 1000;
+    // 传递 uniform
+    const timeLocation = gl.getUniformLocation(program, "u_time");
+    gl.uniform1f(timeLocation, currentTime * this.speed);
+    // 传递 振幅
+    const amplitudeLocation = gl.getUniformLocation(program, "u_amplitude");
+    gl.uniform1f(amplitudeLocation, this.amplitude);
+
+    // 🆕 传递地图倾斜角度
+    const pitch = (this.map.getPitch() * Math.PI) / 180; // 转弧度
+    gl.uniform1f(gl.getUniformLocation(program, "u_pitch"), pitch);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.vertexBuffer);
+    gl.enableVertexAttribArray(this.aPos);
+    gl.vertexAttribPointer(this.aPos, 2, gl.FLOAT, false, 0, 0);
+    // 绑定索引
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.indexBuffer);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    // gl.drawArrays(gl.TRIANGLE_FAN, 0, 12);
+    gl.drawArrays(gl.LINE_LOOP, 0, 10);
+    // 通过 索引绘制
+    // gl.drawElements(gl.TRIANGLES, this.indexCount, gl.UNSIGNED_SHORT, 0);
+
+    this.map.triggerRepaint();
+  }
+};
+
+function addCustomLayer6() {
+  window.maplibre.addLayer(highlightLayer6);
+}
 </script>
 
 <template>
@@ -302,14 +981,38 @@ function addCustomLayer2() {
     class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition"
     @click="addCustomLayer"
   >
-    三角形layer
+    三角形Globe
   </el-button>
 
   <el-button
     class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition"
     @click="addCustomLayer2"
   >
-    三角形layer2
+    三角形2d
+  </el-button>
+  <el-button
+    class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition"
+    @click="addCustomLayer3"
+  >
+    多个三角形
+  </el-button>
+  <el-button
+    class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition"
+    @click="addCustomLayer4"
+  >
+    网格
+  </el-button>
+  <el-button
+    class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition"
+    @click="addCustomLayer5"
+  >
+    正五边形
+  </el-button>
+  <el-button
+    class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition"
+    @click="addCustomLayer6"
+  >
+    五角星
   </el-button>
 </template>
 

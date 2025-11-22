@@ -12,9 +12,9 @@ export default function initMap() {
     bearing: 0,
     style: {
       version: 8,
-      // projection: {
-      //   type: "globe"
-      // },
+      projection: {
+        type: "globe"
+      },
       sources: {
         satellite: {
           url: "https://api.maptiler.com/tiles/satellite-v2/tiles.json?key=WhCbQAvBcCVMAiyUARIu",
