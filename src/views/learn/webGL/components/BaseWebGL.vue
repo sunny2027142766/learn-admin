@@ -796,13 +796,13 @@ function setGeometry3D(gl) {
     gl.ARRAY_BUFFER,
     new Float32Array([
       // left column front
-      0, 0, 0, 30, 0, 0, 0, 150, 0, 0, 150, 0, 30, 0, 0, 30, 150, 0,
+      0, 0, 0, 0, 150, 0, 30, 0, 0, 0, 150, 0, 30, 150, 0, 30, 0, 0,
 
       // top rung front
-      30, 0, 0, 100, 0, 0, 30, 30, 0, 30, 30, 0, 100, 0, 0, 100, 30, 0,
+      30, 0, 0, 30, 30, 0, 100, 0, 0, 30, 30, 0, 100, 30, 0, 100, 0, 0,
 
       // middle rung front
-      30, 60, 0, 67, 60, 0, 30, 90, 0, 30, 90, 0, 67, 60, 0, 67, 90, 0,
+      30, 60, 0, 30, 90, 0, 67, 60, 0, 30, 90, 0, 67, 90, 0, 67, 60, 0,
 
       // left column back
       0, 0, 30, 30, 0, 30, 0, 150, 30, 0, 150, 30, 30, 0, 30, 30, 150, 30,
@@ -823,19 +823,19 @@ function setGeometry3D(gl) {
       30, 30, 0, 30, 30, 30, 100, 30, 30, 30, 30, 0, 100, 30, 30, 100, 30, 0,
 
       // between top rung and middle
-      30, 30, 0, 30, 30, 30, 30, 60, 30, 30, 30, 0, 30, 60, 30, 30, 60, 0,
+      30, 30, 0, 30, 60, 30, 30, 30, 30, 30, 30, 0, 30, 60, 0, 30, 60, 30,
 
       // top of middle rung
-      30, 60, 0, 30, 60, 30, 67, 60, 30, 30, 60, 0, 67, 60, 30, 67, 60, 0,
+      30, 60, 0, 67, 60, 30, 30, 60, 30, 30, 60, 0, 67, 60, 0, 67, 60, 30,
 
       // right of middle rung
-      67, 60, 0, 67, 60, 30, 67, 90, 30, 67, 60, 0, 67, 90, 30, 67, 90, 0,
+      67, 60, 0, 67, 90, 30, 67, 60, 30, 67, 60, 0, 67, 90, 0, 67, 90, 30,
 
       // bottom of middle rung.
       30, 90, 0, 30, 90, 30, 67, 90, 30, 30, 90, 0, 67, 90, 30, 67, 90, 0,
 
       // right of bottom
-      30, 90, 0, 30, 90, 30, 30, 150, 30, 30, 90, 0, 30, 150, 30, 30, 150, 0,
+      30, 90, 0, 30, 150, 30, 30, 90, 30, 30, 90, 0, 30, 150, 0, 30, 150, 30,
 
       // bottom
       0, 150, 0, 0, 150, 30, 30, 150, 30, 0, 150, 0, 30, 150, 30, 30, 150, 0,
@@ -1254,14 +1254,26 @@ void main() {
   // 告诉它用那个缓冲区，如何从缓冲区取出数据给到属性
   gl.bindVertexArray(vao);
 
-  const translation = [45, 150, 0];
-  const rotation = [degToRad(220), degToRad(0), degToRad(0)];
+  const translation = [-150, 0, -360];
+  const rotation = [degToRad(190), degToRad(40), degToRad(30)];
   const scale = [1, 1, 1];
   const fudgeFactor = 1;
+  const fieldOfViewRadians = degToRad(60);
+
+  const aspect = gl.canvas.clientWidth / gl.canvas.clientHeight;
+  const zNear = 1;
+  const zFar = 2000;
 
   // 设置 Matrix
   // 通过矩阵形式，可以简化shader中的坐标转换的写法
   const zFactorMatrix = Matrix4.makeZToWMatrix(fudgeFactor);
+  const perspectiveMatrix = Matrix4.perspective(
+    fieldOfViewRadians,
+    aspect,
+    zNear,
+    zFar
+  );
+
   const projection = Matrix4.projection(
     gl.canvas.clientWidth,
     gl.canvas.clientHeight,
@@ -1277,8 +1289,8 @@ void main() {
   const rotationYMatrix = Matrix4.rotationY(rotation[1]); // Y轴旋转
   const rotationZMatrix = Matrix4.rotationZ(rotation[2]); // Z轴旋转
   const scaleMatrix = Matrix4.scale(scale[0], scale[1], scale[2]); // 缩放
-  const matrix = zFactorMatrix
-    .multiply(projection)
+  const matrix = perspectiveMatrix
+    // .multiply(projection)
     .multiply(translationMatrix)
     .multiply(rotationXMatrix)
     .multiply(rotationYMatrix)
@@ -1296,6 +1308,226 @@ void main() {
   const count = 16 * 6; // 共有16个面，一个面两个三角形，共16 * 6 = 96 个顶点
   gl.drawArrays(primitiveType, dOffset, count);
 };
+
+const canvasRef8 = ref();
+
+const initGLContext8 = () => {
+  const canvas = canvasRef8.value;
+  const gl = canvas.getContext("webgl2");
+  if (!gl) {
+    console.log("不支持webgl2");
+    return;
+  }
+
+  const vertexShaderSource = `#version 300 es
+// 属性是输入(in)顶点着色器的，从缓冲区接收数据
+in vec4 a_position;
+in vec4 a_color;
+
+// 定义一个用来转换位置的矩阵
+uniform mat4 u_matrix;
+// 定义一个用来设置zFactor的值
+uniform float u_fudgeFactor;
+
+// 定义一个传递给片段着色器的颜色变量
+out vec4 v_color;
+
+void main() {
+    // 将位置和矩阵相乘
+  vec4 position = u_matrix * a_position;
+
+  // 调整除数
+  float zToDivideBy = 1.0 + position.z * u_fudgeFactor;
+
+  // x 和 y 除以调整后的除数
+  // gl_Position = vec4(position.xy / zToDivideBy, position.zw);
+  gl_Position = u_matrix * a_position;
+  // 将颜色传递给片段着色器
+  v_color = a_color;
+}
+`;
+
+  const fragmentShaderSource = `#version 300 es
+precision highp float;
+
+// 从顶点着色器传递过来颜色
+in vec4 v_color;
+
+out vec4 outColor;
+
+void main() {
+  outColor = v_color;
+}
+`;
+
+  const vertexShader = createShader(gl, gl.VERTEX_SHADER, vertexShaderSource);
+  const fragmentShader = createShader(
+    gl,
+    gl.FRAGMENT_SHADER,
+    fragmentShaderSource
+  );
+
+  if (!vertexShader || !fragmentShader) {
+    return;
+  }
+
+  const program = createProgram(gl, vertexShader, fragmentShader);
+  if (!program) {
+    return;
+  }
+
+  const positionAttributeLocation = gl.getAttribLocation(program, "a_position");
+  const colorAttributeLocation = gl.getAttribLocation(program, "a_color");
+
+  const matrixLocation = gl.getUniformLocation(program, "u_matrix");
+  const fudgeLocation = gl.getUniformLocation(program, "u_fudgeFactor");
+
+  // 创建属性状态集合： 顶点数组对象VAO(Vertex Array Object)
+  const vao = gl.createVertexArray();
+  // 为了使所有属性的设置能够应用到WebGL 属性状态集，我们需要绑定这个顶点数组到WebGL
+  gl.bindVertexArray(vao);
+
+  // 创建缓冲区 ---------
+  const positionBuffer = gl.createBuffer();
+  // 告诉属性如何从缓冲区取出数据
+  gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+  // 绑定点数据 3D F 的几何体
+  setGeometry3D(gl);
+  // 启用属性（如果没有启用属性，这个值将会使一个常量）
+  gl.enableVertexAttribArray(positionAttributeLocation);
+
+  // 设置属性值如何从缓冲区取出数据
+  // 三维需要提供 x, y, z 所以size设置为
+  const size = 3; // 每次迭代使用 3 个单位的数据
+  const type = gl.FLOAT; // 单位数据类型是32位的浮点型
+  const normalize = false; // 不需要归一化数据
+  const stride = 0; // 0 = 移动距离 * 单位距离长度sizeof(type)  每次迭代跳多少距离到下一个数据
+  const offset = 0; // 从绑定缓冲的起始处开始
+  gl.vertexAttribPointer(
+    positionAttributeLocation,
+    size,
+    type,
+    normalize,
+    stride,
+    offset
+  );
+
+  // 创建颜色缓冲区 --------
+  const colorBuffer = gl.createBuffer();
+  // 绑定bufferData到缓冲区
+  gl.bindBuffer(gl.ARRAY_BUFFER, colorBuffer);
+  setColors(gl);
+  // 开启属性
+  gl.enableVertexAttribArray(colorAttributeLocation);
+  // 告诉颜色属性怎么从 colorBuffer (ARRAY_BUFFER) 中读取颜色值
+  const c_size = 3; // 每次迭代使用 3 个单位的数据
+  const c_type = gl.UNSIGNED_BYTE; // 单位数据类型是无符号 8 位整数
+  const c_normalize = true; // 标准化数据 (从 0-255 转换到 0.0-1.0) 归一化处理
+  const c_stride = 0; // 0 = 移动距离 \* 单位距离长度 sizeof(type) 每次迭代跳多少距离到下一个数据
+  const c_offset = 0; // // 从绑定缓冲的起始处开始
+  gl.vertexAttribPointer(
+    colorAttributeLocation,
+    c_size,
+    c_type,
+    c_normalize,
+    c_stride,
+    c_offset
+  );
+
+  //*-------- 清空画布，开始绘制 ----------*
+
+  const translation = [0, 0, -360];
+  const rotation = [degToRad(190), degToRad(40), degToRad(320)];
+  const scale = [1, 1, 1];
+  const fudgeFactor = 1;
+  const fieldOfViewRadians = degToRad(60);
+  const rotationSpeed = 1.2;
+
+  // drawScene();
+  requestAnimationFrame(drawScene);
+
+  let then = 0;
+
+  function drawScene(now) {
+    console.log("[zcy:] ===> now ", now);
+    now *= 0.001;
+    const deltaTime = now - then;
+    then = now;
+
+    // 设置画布大小匹配显示区域的大小
+    resizeCanvasToDisplaySize(canvas);
+    // rotation[1] += rotationSpeed / 60.0; // 这里假定为 60 帧
+    rotation[1] += rotationSpeed * deltaTime;
+
+    gl.viewport(0, 0, canvas.width, canvas.height);
+
+    // Clear the canvas
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+    // 告诉 webgl 使用 cull faces 模式
+    /**
+     * 由于我们没有开启 CULL_FACE， 所以可以同时看到顺时针（正面）和逆时针（反面）三角形。现在开启了，
+     * 任何时候正面三角形无论是缩放还是旋转的原因导致翻转了，WebGL 就不会绘制它。
+     * 这件事很有用，因为通常情况下你只需要看到你正面对的面。
+     */
+    gl.enable(gl.CULL_FACE);
+    gl.enable(gl.DEPTH_TEST);
+
+    // 告诉WebGL运行着色器程序
+    gl.useProgram(program);
+    // 告诉它用那个缓冲区，如何从缓冲区取出数据给到属性
+    gl.bindVertexArray(vao);
+
+    const aspect = gl.canvas.clientWidth / gl.canvas.clientHeight;
+    const zNear = 1;
+    const zFar = 2000;
+
+    // 设置 Matrix
+    // 通过矩阵形式，可以简化shader中的坐标转换的写法
+    const zFactorMatrix = Matrix4.makeZToWMatrix(fudgeFactor);
+    const perspectiveMatrix = Matrix4.perspective(
+      fieldOfViewRadians,
+      aspect,
+      zNear,
+      zFar
+    );
+
+    const projection = Matrix4.projection(
+      gl.canvas.clientWidth,
+      gl.canvas.clientHeight,
+      400
+    );
+    console.log("projection ===> zcy", projection);
+    const translationMatrix = Matrix4.translation(
+      translation[0],
+      translation[1],
+      translation[2]
+    ); // 平移
+    const rotationXMatrix = Matrix4.rotationX(rotation[0]); // X轴旋转
+    const rotationYMatrix = Matrix4.rotationY(rotation[1]); // Y轴旋转
+    const rotationZMatrix = Matrix4.rotationZ(rotation[2]); // Z轴旋转
+    const scaleMatrix = Matrix4.scale(scale[0], scale[1], scale[2]); // 缩放
+    const matrix = perspectiveMatrix
+      // .multiply(projection)
+      .multiply(translationMatrix)
+      .multiply(rotationXMatrix)
+      .multiply(rotationYMatrix)
+      .multiply(rotationZMatrix)
+      .multiply(scaleMatrix);
+    console.log("matrix ===> zcy", matrix);
+    // 设置矩阵
+    gl.uniformMatrix4fv(matrixLocation, false, matrix.elements);
+    // 设置 fudgeFactor
+    gl.uniform1f(fudgeLocation, fudgeFactor);
+    // 绘制F
+    const primitiveType = gl.TRIANGLES;
+    const dOffset = 0;
+    const count = 16 * 6; // 共有16个面，一个面两个三角形，共16 * 6 = 96 个顶点
+    gl.drawArrays(primitiveType, dOffset, count);
+    requestAnimationFrame(drawScene);
+  }
+};
 onMounted(() => {
   initGLContext();
   initGLContext2();
@@ -1304,6 +1536,7 @@ onMounted(() => {
   initGLContext5();
   initGLContext6();
   initGLContext7();
+  initGLContext8();
 });
 </script>
 
@@ -1347,6 +1580,12 @@ onMounted(() => {
     />
     <canvas
       ref="canvasRef7"
+      :width="400"
+      :height="300"
+      style="border: 1px solid #ccc"
+    />
+    <canvas
+      ref="canvasRef8"
       :width="400"
       :height="300"
       style="border: 1px solid #ccc"

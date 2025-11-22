@@ -268,7 +268,7 @@ export default class Matrix4 {
       -1,
       0,
       0,
-      near * far * 2,
+      near * far * rangeInv * 2,
       0
     );
   }
