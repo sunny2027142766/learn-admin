@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import maplibregl, { CustomLayerInterface } from "maplibre-gl";
-import { UNSELECT_ACTION_TYPE } from "echarts/types/src/util/states";
+import { gridDataLayer } from "@/views/learn/maplibre/utils/addGridLayer";
 
 // 创建一个自定义样式层来实现WebGL内容 3d
 const highlightLayer: CustomLayerInterface = {
@@ -974,6 +974,10 @@ const highlightLayer6: CustomLayerInterface = {
 function addCustomLayer6() {
   window.maplibre.addLayer(highlightLayer6);
 }
+
+function addGridLayer() {
+  window.maplibre.addLayer(gridDataLayer);
+}
 </script>
 
 <template>
@@ -1013,6 +1017,12 @@ function addCustomLayer6() {
     @click="addCustomLayer6"
   >
     五角星
+  </el-button>
+  <el-button
+    class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition"
+    @click="addGridLayer"
+  >
+    格点值
   </el-button>
 </template>
 
