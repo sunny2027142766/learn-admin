@@ -23,7 +23,14 @@ const columns = [
   { prop: "proCategoryName", title: "项目类别", align: "center" },
   { prop: "owningRegion", title: "所属区域", align: "center" },
   { prop: "state", title: "状态", slot: true, align: "center" },
-  { prop: "action", title: "操作", width: 200, slot: true, align: "center" }
+  {
+    prop: "action",
+    title: "操作",
+    width: 200,
+    slot: true,
+    align: "center",
+    disableHide: true
+  }
 ];
 
 const [state, pagination, rowSelection, currentChange, sizeChange, newQuery] =
