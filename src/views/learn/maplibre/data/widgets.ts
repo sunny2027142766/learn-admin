@@ -21,13 +21,13 @@ export const WIDGETS: IWidget[] = [
   //   ),
   //   icon: "cil:terrain"
   // },
-  // {
-  //   title: "3D模型",
-  //   component: defineAsyncComponent(
-  //     () => import("../widgets/3d-model/index.vue")
-  //   ),
-  //   icon: "carbon:model-alt"
-  // },
+  {
+    title: "3D模型",
+    component: defineAsyncComponent(
+      () => import("../widgets/3d-model/index.vue")
+    ),
+    icon: "carbon:model-alt"
+  }
   // {
   //   title: "动画图标",
   //   component: defineAsyncComponent(
@@ -35,11 +35,11 @@ export const WIDGETS: IWidget[] = [
   //   ),
   //   icon: "bx:pulse"
   // }
-  {
-    title: "WebGL Layer",
-    component: defineAsyncComponent(
-      () => import("../widgets/3d-layer/index.vue")
-    ),
-    icon: "bx:layer"
-  }
+  // {
+  //   title: "WebGL Layer",
+  //   component: defineAsyncComponent(
+  //     () => import("../widgets/3d-layer/index.vue")
+  //   ),
+  //   icon: "bx:layer"
+  // }
 ];
