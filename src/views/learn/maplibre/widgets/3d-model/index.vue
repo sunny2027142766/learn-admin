@@ -29,21 +29,25 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 const TAKEOFF_END = 0.24;
 const CRUISE_END = 0.76;
+const ROUTE_CENTER: RoutePoint = [120.0867275247374, 27.793989294965243];
 
-const buildSpiralRoute = (
+const buildCenterOrbitRoute = (
   center: RoutePoint,
-  points = 980,
-  turns = 5.6,
-  startRadiusMeters = 1000,
-  maxRadiusMeters = 68000
+  points = 1600,
+  loops = 6,
+  baseRadiusMeters = 180,
+  radiusWaveMeters = 36
 ): RoutePoint[] => {
   const route: RoutePoint[] = [];
-  const startAngleDeg = 40;
 
   for (let i = 0; i < points; i++) {
     const t = i / (points - 1);
-    const radius = lerp(startRadiusMeters, maxRadiusMeters, smoothStep(t));
-    const angleDeg = startAngleDeg + t * turns * 360;
+    const angleDeg = t * loops * 360;
+    const radius =
+      baseRadiusMeters +
+      Math.sin(t * loops * Math.PI * 2) * radiusWaveMeters +
+      Math.sin(t * loops * Math.PI * 4) * 12 +
+      lerp(-18, 18, smoothStep((Math.sin(t * Math.PI * 2) + 1) / 2));
     const p = destination(center, radius / 1000, angleDeg, {
       units: "kilometers"
     });
@@ -82,8 +86,7 @@ const panelState = reactive<
   viewMode: "tpv"
 });
 
-const planeModelUrl = new URL("../../utils/plane_a340.glb", import.meta.url)
-  .href;
+const planeModelUrl = new URL("../../utils/plane.glb", import.meta.url).href;
 
 let motionController: SCModelMotionController | null = null;
 let unsubscribe: (() => void) | null = null;
@@ -123,7 +126,7 @@ const openMotionScene = async () => {
 
   destroyMotionScene();
 
-  route = buildSpiralRoute([113.92, 34.15]);
+  route = buildCenterOrbitRoute(ROUTE_CENTER);
   panelState.viewMode = "tpv";
 
   motionController = new SCModelMotionController({
@@ -131,7 +134,7 @@ const openMotionScene = async () => {
     id: "model-motion-demo",
     modelUrl: planeModelUrl,
     route,
-    modelScale: 1,
+    modelScale: 5,
     headingAdjust: 270
   });
 
@@ -139,8 +142,8 @@ const openMotionScene = async () => {
   panelState.panelVisible = true;
 
   map.easeTo({
-    center: route[0],
-    zoom: 8.2,
+    center: ROUTE_CENTER,
+    zoom: 16.1,
     pitch: 62,
     bearing: 25,
     duration: 900
