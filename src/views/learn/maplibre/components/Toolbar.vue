@@ -1,19 +1,18 @@
 <script setup lang="ts">
-import { ref, toRaw } from "vue";
+import { toRaw } from "vue";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
 import { IWidget } from "../data/widgets";
 import { addDialog } from "@/components/ReDialog";
 
-defineProps<{
+const props = defineProps<{
   tools: IWidget[];
+  activeTitle?: string;
 }>();
 
 const emit = defineEmits(["selectTool"]);
-const activeTool = ref<string | null>(null);
 
 const selectTool = (tool: any, title: string) => {
-  activeTool.value = title;
-  emit("selectTool", tool);
+  emit("selectTool", tool, title);
   // addDialog({
   //   title: title,
   //   draggable: true,
@@ -34,14 +33,14 @@ const selectTool = (tool: any, title: string) => {
 
 <template>
   <div
-    class="absolute top-3 left-3 flex gap-2 p-2 bg-white/90 backdrop-blur-md rounded-lg shadow-md"
+    class="maplibre-toolbar absolute top-3 left-3 flex gap-2 p-2 bg-white/90 backdrop-blur-md rounded-lg shadow-md"
   >
     <button
       v-for="(tool, index) in tools"
       :key="index"
       :title="tool.title"
       class="group relative flex items-center justify-center w-10 h-10 rounded-lg border transition-all hover:bg-gray-200 hover:shadow-md active:scale-95 border-transparent"
-      :class="{ 'border-blue-500 bg-blue-100': activeTool === tool.title }"
+      :class="{ 'border-blue-500 bg-blue-100': props.activeTitle === tool.title }"
       @click="selectTool(tool.component, tool.title)"
     >
       <component

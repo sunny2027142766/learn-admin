@@ -27,6 +27,13 @@ export const WIDGETS: IWidget[] = [
       () => import("../widgets/3d-model/index.vue")
     ),
     icon: "carbon:model-alt"
+  },
+  {
+    title: "TIFF编辑",
+    component: defineAsyncComponent(
+      () => import("../widgets/tiff-edit/index.vue")
+    ),
+    icon: "mdi:image-edit-outline"
   }
   // {
   //   title: "动画图标",

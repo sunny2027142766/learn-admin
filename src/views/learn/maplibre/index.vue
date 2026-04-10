@@ -14,21 +14,29 @@ onMounted(() => {
 
 // 当前选中的工具组件
 const activeTool = shallowRef<null | any>(null);
+const activeToolTitle = shallowRef("");
 
-const selectTool = (tool: any) => {
+const selectTool = (tool: any, title: string) => {
   activeTool.value = tool;
+  activeToolTitle.value = title;
+};
+
+const closeTool = () => {
+  activeTool.value = null;
+  activeToolTitle.value = "";
 };
 </script>
 
 <template>
   <!--  <div id="map" class="w-[7680px] h-[1080px]" />-->
   <div id="map" class="w-full h-full" />
-  <Toolbar :tools="WIDGETS" @selectTool="selectTool" />
-  <div
-    v-if="activeTool"
-    class="absolute top-20 left-3 bg-white p-3 rounded shadow"
-  >
-    <component :is="activeTool" />
+  <Toolbar
+    :tools="WIDGETS"
+    :active-title="activeToolTitle"
+    @selectTool="selectTool"
+  />
+  <div v-if="activeTool" class="z-20">
+    <component :is="activeTool" @close="closeTool" />
   </div>
   <!-- <ReDialog /> -->
 </template>
